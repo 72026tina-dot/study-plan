@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Tina 的教學桌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Dosis:wght@600;700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+  :root { --bg:#f7f5f1; --card:#fff; --border:#e6e0d6; --text:#3d3a35; --muted:#9a9285; --accent:#3d7cc0;
+    --zh:'Huninn','Noto Sans TC',sans-serif; --num:'Dosis','Huninn',sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--zh); min-height:100vh; padding:32px 16px 48px; }
+  .wrap { max-width:420px; margin:0 auto; }
+  .header { text-align:center; margin-bottom:26px; }
+  .bubble { display:inline-block; position:relative; font-size:0.8rem; background:#fff; border:1.5px solid var(--text); border-radius:6px; padding:3px 14px; margin-bottom:12px; letter-spacing:0.08em; }
+  .bubble::after { content:''; position:absolute; left:50%; bottom:-7px; width:10px; height:10px; background:#fff; border-right:1.5px solid var(--text); border-bottom:1.5px solid var(--text); transform:translateX(-50%) rotate(45deg); }
+  h1 { font-family:var(--num); font-size:2.3rem; letter-spacing:0.16em; padding-left:0.16em; color:var(--text); }
+  .sec { font-size:0.74rem; color:var(--muted); margin:24px 2px 10px; display:flex; align-items:center; gap:8px; letter-spacing:0.08em; }
+  .sec::after { content:''; flex:1; height:1px; background:var(--border); }
+  .card { background:var(--card); border:1.5px solid var(--border); border-left:4px solid var(--c, var(--accent)); border-radius:14px; padding:12px 14px; margin-bottom:10px; display:flex; align-items:center; gap:12px; }
+  .icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; background:var(--bg); }
+  .body { flex:1; min-width:0; }
+  .title { font-size:0.95rem; }
+  .sub { font-size:0.68rem; color:var(--muted); margin-top:2px; }
+  .acts { display:flex; gap:6px; flex-shrink:0; }
+  .acts a, .acts button { font-family:var(--zh); font-size:0.72rem; border-radius:20px; padding:6px 11px; cursor:pointer; text-decoration:none; border:1.5px solid var(--c, var(--accent)); white-space:nowrap; }
+  .open { background:var(--c, var(--accent)); color:#fff; }
+  .copy { background:#fff; color:var(--c, var(--accent)); }
+  .archive .card { opacity:0.7; border-left-color:#bdb6aa; }
+  .tip { font-size:0.7rem; color:var(--muted); line-height:1.7; background:#fff; border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin-top:20px; }
+  .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--text); color:#fff; font-size:0.8rem; padding:9px 16px; border-radius:20px; display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header"><div class="bubble">Tina 的教學桌</div><h1>DESK</h1></div>
+
+  <div class="sec">🧰 我的工具</div>
+  <div id="tools"></div>
+
+  <div class="sec">👦 學生學習成效表</div>
+  <div id="students"></div>
+
+  <div class="sec">📦 封存（平常用不到）</div>
+  <div class="archive" id="archive"></div>
+
+  <div class="tip">💡 這一頁只給自己用，請加進手機書籤，<strong>不要傳給家長</strong>。<br>傳給家長的連結，請按學生卡片上的「📋 複製」，貼到家長的聊天室就好。</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// 新增學生時：在 plan.html 的 STUDENTS 加設定，再在這裡加一行
+const TOOLS = [
+  { icon:'📅', title:'課跡 Kèjì', sub:'排課・記一課・月費結算・課堂紀錄', href:'tutor-log.html', c:'#2f8f7e' },
+  { icon:'🗓️', title:'預約加課頁（給家長）', sub:'家長看到的預約畫面', href:'booking.html', c:'#232a3b', share:true },
+];
+const STUDENTS = [
+  { icon:'📐', title:'辰祐', sub:'數理・週六日小考', code:'chenyou-r8k2', c:'#d9971f' },
+  { icon:'🔤', title:'賢祐', sub:'英文・週三五單字考・禮物兌換', code:'hsienyu-m4p7', c:'#2f8f7e' },
+  { icon:'🔤', title:'Austin', sub:'英文・週一小考', code:'austin-k7q2', c:'#3d7cc0' },
+  { icon:'⭐', title:'士傑', sub:'上課集點・週二四六', code:'shihchieh-w3n9', c:'#5a4fa8' },
+  { icon:'📝', title:'yuni', sub:'每日數英練習', code:'yuni-c6t5', c:'#c4536a' },
+];
+const ARCHIVE = [
+  { icon:'🌸', title:'yuni 暑假計畫 2026', sub:'暑期行事曆・模考成績', href:'summer-plan-2026-yuni.html' },
+  { icon:'🌼', title:'暑假計畫 2026（未命名）', sub:'暑期行事曆・模考成績', href:'summer-plan-2026.html' },
+];
+
+const base = location.href.split(/[?#]/)[0].replace(/[^/]*$/, '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function card(x, href, share) {
+  return `<div class="card" style="--c:${x.c || '#8a8478'}"><div class="icon">${x.icon}</div><div class="body"><div class="title">${esc(x.title)}</div><div class="sub">${esc(x.sub)}</div></div>
+    <div class="acts">${share ? `<button class="copy" data-url="${esc(base + href)}" data-name="${esc(x.title)}">📋 複製</button>` : ''}<a class="open" href="${esc(href)}" target="_blank" rel="noopener">打開</a></div></div>`;
+}
+document.getElementById('tools').innerHTML = TOOLS.map(t => card(t, t.href, t.share)).join('');
+document.getElementById('students').innerHTML = STUDENTS.map(s => card(s, `plan.html?s=${s.code}`, true)).join('');
+document.getElementById('archive').innerHTML = ARCHIVE.map(a => card(a, a.href, false)).join('');
+
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2200); }
+document.querySelectorAll('.copy').forEach(b => b.onclick = async () => {
+  const url = b.dataset.url;
+  try { await navigator.clipboard.writeText(url); toast(`已複製 ${b.dataset.name} 的連結`); }
+  catch (e) { prompt('複製這個連結：', url); }
+});
+</script>
+</body>
+</html>

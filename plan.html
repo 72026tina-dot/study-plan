@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>學習成效表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Dosis:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg:#f4f8fc; --card:#fbfdff; --border:#cfe0f0; --accent:#3d7cc0; --accent-light:#e6f0fa;
+    --accent2:#6aa6dc; --text:#2f4a66; --muted:#7f97b0; --gold:#3d7cc0; --gold-bg:#e6f0fa;
+    --ok:#4d9a6a; --mid:#e0a83a; --bad:#d9645a;
+    --zh:'Huninn','Noto Sans TC',sans-serif; --num:'Dosis','Huninn','Noto Sans TC',sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--zh); min-height:100vh; padding:28px 16px 64px; }
+  .wrap { max-width:520px; margin:0 auto; }
+  button, input, select, textarea { font-family:var(--zh); }
+
+  /* Header */
+  .header { text-align:center; margin-bottom:24px; }
+  .header-bubble { display:inline-block; position:relative; font-size:0.82rem; color:var(--text); background:#fff;
+    border:1.5px solid var(--text); border-radius:6px; padding:3px 14px; margin-bottom:12px; letter-spacing:0.08em; }
+  .header-bubble::after { content:''; position:absolute; left:50%; bottom:-7px; width:10px; height:10px; background:#fff;
+    border-right:1.5px solid var(--text); border-bottom:1.5px solid var(--text); transform:translateX(-50%) rotate(45deg); }
+  .header h1 { font-family:var(--num); font-size:2.5rem; font-weight:700; line-height:1; color:var(--accent);
+    margin-bottom:8px; letter-spacing:0.16em; padding-left:0.16em; }
+  .header p { font-size:0.78rem; color:var(--muted); letter-spacing:0.08em; }
+  .header-deco { width:40px; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:2px; margin:8px auto 0; }
+
+  .banner { position:sticky; top:0; z-index:999; background:#fdecea; color:#b83030; border:1.5px solid #f3c2bd; border-radius:10px;
+    padding:10px 14px; margin-bottom:12px; font-size:0.8rem; text-align:center; }
+
+  /* Countdown */
+  .countdown-wrap { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:18px; }
+  .cd-card { background:var(--card); border:1.5px solid var(--border); border-left:3px solid var(--gold); border-radius:12px;
+    padding:9px 12px; display:flex; align-items:center; gap:10px; min-width:148px; flex-shrink:0; position:relative; }
+  .cd-left { flex:1; min-width:0; }
+  .cd-name { font-size:0.74rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cd-date { font-size:0.62rem; color:var(--muted); font-family:var(--num); margin-top:1px; }
+  .cd-num { font-family:var(--num); font-size:1.35rem; font-weight:700; color:var(--gold); line-height:1; text-align:center; }
+  .cd-lbl { font-size:0.55rem; color:var(--muted); text-align:center; }
+  .cd-edit-btn { position:absolute; top:3px; right:4px; background:none; border:none; font-size:0.62rem; color:var(--muted); cursor:pointer; }
+  .cd-add-btn { border:1.5px dashed var(--accent2); background:var(--accent-light); color:var(--accent); border-radius:12px;
+    padding:9px 16px; font-size:0.75rem; cursor:pointer; flex-shrink:0; white-space:nowrap; }
+
+  /* Points bar */
+  .pts-bar { background:linear-gradient(135deg,var(--accent-light),#fff); border:1.5px solid var(--border); border-radius:16px; padding:16px 18px; margin-bottom:22px; }
+  .pts-top { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:10px; gap:10px; }
+  .pts-num { font-family:var(--num); font-size:2.3rem; font-weight:700; color:var(--accent); line-height:1; }
+  .pts-sub { font-size:0.64rem; color:var(--muted); margin-top:2px; }
+  .pts-right { text-align:right; font-size:0.66rem; color:var(--muted); }
+  .pts-right b { font-family:var(--num); font-size:1.15rem; color:var(--text); }
+  .prog-w { background:rgba(0,0,0,0.08); border-radius:99px; height:7px; overflow:hidden; }
+  .prog-f { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; transition:width 0.5s; }
+  .redeem { font-size:0.7rem; color:var(--muted); text-align:center; margin-top:8px; }
+  .redeem strong { color:var(--accent); }
+  .settle-row { display:flex; align-items:center; justify-content:space-between; margin-top:8px; gap:8px; font-size:0.68rem; color:var(--muted); }
+  .settle-btn { flex-shrink:0; font-size:0.7rem; color:var(--accent); background:var(--card); border:1.5px solid var(--accent); border-radius:20px; padding:4px 12px; cursor:pointer; }
+  .link-btn { background:none; border:none; color:var(--muted); font-size:0.7rem; text-decoration:underline; cursor:pointer; }
+
+  /* Tabs */
+  .tabs { display:flex; border-radius:12px; margin-bottom:22px; gap:6px; padding:4px; background:var(--accent-light); border:1.5px solid var(--border); flex-wrap:wrap; }
+  .tab { flex:1; min-width:62px; padding:9px 4px; text-align:center; font-size:0.78rem; cursor:pointer; color:var(--muted);
+    background:transparent; border:none; border-radius:8px; letter-spacing:0.04em; }
+  .tab.active { background:var(--accent); color:#fff; }
+  .section { display:none; } .section.active { display:block; }
+
+  .stat-row { display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1.5px solid var(--border);
+    border-radius:10px; padding:10px 14px; margin-bottom:10px; font-size:0.76rem; color:var(--muted); }
+  .stat-row strong { color:var(--text); font-family:var(--num); font-size:0.9rem; }
+  .stat-row .gold { font-family:var(--num); font-weight:700; color:var(--gold); font-size:0.85rem; }
+  .legend { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin:6px 0 16px; }
+  .leg { display:flex; align-items:center; gap:4px; font-size:0.64rem; color:var(--muted); padding:3px 9px; border-radius:20px; border:1px solid var(--border); background:var(--card); }
+
+  /* Calendar */
+  .cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .cal-nav-btn { width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border); background:var(--card); color:var(--accent);
+    font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .cal-nav-btn:disabled { opacity:0.3; cursor:default; }
+  .cal-nav-label { font-family:var(--num); font-size:1.05rem; font-weight:700; color:var(--text); letter-spacing:0.05em; }
+  .cal-wd, .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-wd { margin-bottom:4px; }
+  .cal-wd span { text-align:center; font-size:0.62rem; color:var(--muted); }
+  .cal-cell { aspect-ratio:1; border-radius:10px; border:1.5px solid var(--border); background:var(--card); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:2px; cursor:pointer; position:relative; overflow:hidden; transition:transform 0.12s; }
+  .cal-cell:hover:not(.empty):not(.outrange) { transform:scale(1.06); }
+  .cal-cell.empty { border-color:transparent; background:transparent; cursor:default; }
+  .cal-cell.outrange { background:rgba(0,0,0,0.03); opacity:0.3; cursor:default; }
+  .cal-cell.today { box-shadow:0 0 0 2.5px var(--accent); }
+  .cal-cell.done { background:var(--accent-light); border-color:var(--accent2); }
+  .cal-cell.pending { background:#fff8ef; border-color:#e8a24a; }
+  .cell-date { font-family:var(--num); font-size:0.66rem; color:var(--muted); line-height:1; margin-bottom:2px; }
+  .cell-items { display:flex; flex-wrap:wrap; gap:1px; justify-content:center; align-items:center; }
+  .cell-ic { font-size:1rem; line-height:1; color:var(--accent); }
+  .cell-badge { width:14px; height:14px; border-radius:50%; }
+  .cell-badge.ok { background:var(--ok); } .cell-badge.mid { background:var(--mid); } .cell-badge.bad { background:var(--bad); }
+  .pill { font-size:0.5rem; padding:0 2px; border-radius:3px; background:var(--accent-light); color:var(--accent); line-height:1.4; }
+  .cell-sm { font-size:0.52rem; line-height:1.2; }
+  .cell-dot { width:5px; height:5px; border-radius:50%; background:var(--border); margin-top:2px; }
+
+  /* Exam cards */
+  .exam-card { background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; cursor:pointer; }
+  .ec-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
+  .ec-name { font-size:1rem; color:var(--accent); }
+  .ec-pts { font-family:var(--num); font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--gold-bg); color:var(--gold); border:1px solid var(--gold); }
+  .ec-info { font-size:0.68rem; color:var(--muted); display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .ec-score { font-family:var(--num); font-size:1.05rem; font-weight:700; color:var(--text); white-space:nowrap; }
+  .ec-prog { background:var(--border); border-radius:99px; height:5px; margin-top:7px; overflow:hidden; }
+  .ec-pf { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; }
+  .note-box { background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:0.75rem; color:var(--muted); line-height:1.7; }
+  .note-box strong { color:var(--text); }
+
+  /* History */
+  .hist-wrap { overflow-x:auto; }
+  .hist { width:100%; border-collapse:collapse; font-size:0.78rem; }
+  .hist th, .hist td { border:1px solid var(--border); white-space:nowrap; text-align:center; padding:6px 5px; }
+  .hist th { background:var(--accent-light); color:var(--muted); font-weight:400; font-size:0.74rem; }
+  .hist th.star { color:var(--accent); }
+  .hist td { font-family:var(--num); }
+  .hist td.sem { position:sticky; left:0; background:var(--card); font-family:var(--zh); font-size:0.78rem; z-index:1; }
+  .hist td.tm { font-family:var(--zh); font-size:0.72rem; color:var(--muted); background:#fafbfc; }
+  .hist td.in { cursor:pointer; }
+  .hist td.in:hover { background:var(--accent-light); }
+  .hist td.starcol { background:#f6f9fd; }
+  .hist td.tot { background:var(--accent-light); font-weight:700; }
+  .hist td.auto { color:var(--muted); }
+  .hist .up { color:#3a7d44; font-size:0.66rem; } .hist .down { color:#c0392b; font-size:0.66rem; }
+  .hist .hp { display:block; font-size:0.58rem; color:var(--gold); }
+  .hist .sep td { border-top:2px solid var(--border); }
+  .chart-card { background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:12px; margin-bottom:16px; position:relative; }
+  .chart-card h2 { font-size:0.9rem; color:var(--accent); margin-bottom:8px; font-weight:400; }
+  .fbtns { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px; }
+  .fb { font-size:0.68rem; padding:3px 9px; border-radius:20px; border:1.5px solid var(--border); background:var(--bg); color:var(--muted); cursor:pointer; }
+  .fb.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .chart-expand { position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:9px; background:var(--accent); color:#fff; border:none; font-size:1.1rem; cursor:pointer; }
+  .chart-status { text-align:center; padding:30px 10px; font-size:0.78rem; color:var(--muted); }
+
+  /* Rules */
+  .rule-block { background:var(--card); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:14px 16px; margin-bottom:12px; font-size:0.78rem; color:var(--muted); line-height:1.85; }
+  .rule-block strong { color:var(--text); }
+  .rule-title { color:var(--text); font-size:0.95rem; display:block; margin-bottom:6px; }
+  .rule-block.green { border-left-color:#8fae6f; } .rule-block.blue { border-left-color:#6f9bc7; }
+  .rule-block.gold { border-left-color:#d9971f; } .rule-block.red { border-left-color:#c0392b; }
+  .drive-btn { display:inline-flex; align-items:center; gap:6px; margin-top:9px; padding:9px 16px; border-radius:10px; background:#6f9bc7; color:#fff; font-size:0.78rem; text-decoration:none; }
+
+  /* Gift */
+  #s-gift { position:relative; min-height:420px; }
+  .gift-lock { position:absolute; inset:0; z-index:50; border-radius:16px; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+    background:rgba(255,255,255,0.8); display:flex; align-items:flex-start; justify-content:center; text-align:center; padding:40px 20px; }
+  .gift-lock.unlocked { display:none; }
+  .gift-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+  .gift-card { background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:12px 12px 10px; display:flex; flex-direction:column; gap:6px; position:relative; }
+  .gift-top { display:flex; align-items:center; gap:8px; padding-right:66px; }
+  .gift-thumb { width:34px; height:34px; border-radius:8px; object-fit:cover; background:var(--accent-light); flex-shrink:0; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .gift-name { font-size:0.85rem; color:var(--text); line-height:1.3; }
+  .gift-cost { font-family:var(--num); font-size:0.75rem; font-weight:700; color:var(--gold); background:var(--gold-bg); border:1px solid var(--gold); border-radius:20px; padding:1px 9px; align-self:flex-start; }
+  .gift-admin { display:flex; gap:5px; position:absolute; top:8px; right:8px; }
+  .gift-admin button { width:20px; height:20px; border-radius:6px; border:none; background:rgba(0,0,0,0.05); font-size:0.6rem; cursor:pointer; }
+  .gift-add { background:var(--accent-light); border:1.5px dashed var(--accent2); border-radius:12px; padding:12px; display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap; }
+  .gift-add input { padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:0.8rem; background:var(--card); color:var(--text); }
+  .sub-title { font-size:0.84rem; color:var(--text); margin:8px 0 8px; }
+  .list-item { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card); border:1.5px solid var(--border); border-radius:10px; padding:9px 12px; margin-bottom:6px; font-size:0.78rem; flex-wrap:wrap; }
+  .list-item small { display:block; color:var(--muted); font-family:var(--num); font-size:0.65rem; }
+  .wish { background:var(--gold-bg); border-style:dashed; border-color:var(--gold); }
+  .empty-note { text-align:center; color:var(--muted); font-size:0.78rem; padding:16px 0; }
+
+  /* Modal */
+  .overlay { display:none; position:fixed; inset:0; background:rgba(20,30,45,0.32); z-index:200; align-items:center; justify-content:center; padding:16px; }
+  .overlay.show { display:flex; }
+  .modal { background:#fff; border-radius:18px; padding:22px 18px 18px; width:100%; max-width:340px; box-shadow:0 12px 40px rgba(0,0,0,0.15); max-height:90vh; overflow-y:auto; }
+  .modal h3 { font-size:1.05rem; color:var(--accent); margin-bottom:2px; font-weight:400; }
+  .msub { font-size:0.7rem; color:var(--muted); margin-bottom:12px; }
+  .mprev { background:var(--gold-bg); border:1.5px solid var(--gold); border-radius:10px; padding:8px 12px; text-align:center; font-size:0.82rem; color:var(--gold); margin:12px 0 4px; }
+  .mlabel { font-size:0.68rem; color:var(--muted); margin:12px 0 6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:1.5px solid var(--border); background:var(--bg); color:var(--text); border-radius:18px; padding:7px 12px; font-size:0.8rem; cursor:pointer; }
+  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .chip:disabled { opacity:0.55; cursor:default; }
+  .toggle { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:9px; border:1.5px solid var(--border); margin-bottom:6px; cursor:pointer; font-size:0.84rem; width:100%; background:var(--bg); color:var(--text); text-align:left; }
+  .toggle.on { border-color:var(--accent); background:var(--accent-light); color:var(--accent); }
+  .tin { width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:0.82rem; background:var(--bg); color:var(--text); margin-top:6px; }
+  .tin:focus, .num:focus { outline:none; border-color:var(--accent); }
+  .em-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.8rem; color:var(--muted); }
+  .num { width:70px; padding:8px; border:1.5px solid var(--border); border-radius:8px; font-family:var(--num); font-size:1.05rem; text-align:center; background:var(--bg); color:var(--text); }
+  .status-note { text-align:center; font-size:0.76rem; padding:7px; border-radius:8px; margin-bottom:8px; }
+  .status-note.confirmed { background:#f0faf0; color:#3a7d44; border:1px solid #3a7d44; }
+  .status-note.pending { background:#fff8f0; color:#c8680a; border:1px solid #e8962a; }
+  .mbtns { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .btn { flex:1; padding:11px; border:none; border-radius:9px; font-size:0.84rem; cursor:pointer; }
+  .btn-s { background:var(--accent); color:#fff; }
+  .btn-c { background:var(--bg); color:var(--muted); border:1px solid var(--border); }
+  .btn-x { background:#fdecea; color:#b83030; border:1px solid #f0a0a0; }
+  .btn-t { background:#3a7d44; color:#fff; }
+  .btn-e { background:#2a5caa; color:#fff; }
+  .pw-input { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:9px; font-family:var(--num); font-size:1.2rem; text-align:center; letter-spacing:0.2em; margin:10px 0; background:var(--bg); }
+  .pw-error { font-size:0.75rem; color:#b83030; text-align:center; min-height:18px; }
+  .chart-modal { max-width:720px; }
+  .notfound { text-align:center; padding:80px 20px; color:var(--muted); font-size:0.9rem; line-height:1.8; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<!-- Entry modal -->
+<div class="overlay" id="o-entry"><div class="modal">
+  <h3 id="en-title"></h3><div class="msub" id="en-sub"></div>
+  <div id="en-status"></div>
+  <div id="en-body"></div>
+  <div class="mprev" id="en-prev"></div>
+  <div class="mbtns" id="en-btns"></div>
+</div></div>
+
+<!-- Score modal (段考 / 歷史成績) -->
+<div class="overlay" id="o-score"><div class="modal">
+  <h3 id="sc-title"></h3><div class="msub" id="sc-sub"></div>
+  <div id="sc-target-wrap"><div class="mlabel">目標分數</div><div class="em-row"><input type="number" class="num" id="sc-target" min="0" max="100"> 分</div></div>
+  <div class="mlabel">分數</div><div class="em-row"><input type="number" class="num" id="sc-val" min="0" max="100" step="0.5"> 分</div>
+  <div class="mprev" id="sc-prev"></div>
+  <div class="mbtns" id="sc-btns"></div>
+</div></div>
+
+<!-- Teacher password -->
+<div class="overlay" id="o-pw"><div class="modal" style="max-width:300px">
+  <h3 id="pw-title">老師確認</h3>
+  <input type="password" class="pw-input" id="pw-input" placeholder="••••" maxlength="10" inputmode="numeric">
+  <div class="pw-error" id="pw-error"></div>
+  <div class="mbtns"><button class="btn btn-c" id="pw-cancel">取消</button><button class="btn btn-t" id="pw-ok">確認 ✓</button></div>
+</div></div>
+
+<!-- Countdown -->
+<div class="overlay" id="o-cd"><div class="modal">
+  <h3 id="cd-title">新增倒數</h3><div class="msub">自訂倒數目標日期（例：段考、會考）</div>
+  <div class="mlabel">名稱</div><input class="tin" id="cd-name" maxlength="20" placeholder="例：第二次段考">
+  <div class="mlabel">日期</div><input class="tin" type="date" id="cd-date">
+  <div class="mbtns"><button class="btn btn-c" id="cd-cancel">取消</button><button class="btn btn-x" id="cd-del">刪除</button><button class="btn btn-s" id="cd-save">儲存</button></div>
+</div></div>
+
+<!-- Chart enlarge -->
+<div class="overlay" id="o-chart"><div class="modal chart-modal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>📈 成績趨勢</h3><button class="btn btn-c" style="flex:none;padding:6px 12px" id="chart-close">✕</button></div>
+  <div class="fbtns" id="cm-type"></div><div class="fbtns" id="cm-sem"></div>
+  <canvas id="cm-canvas" style="width:100%;max-height:360px"></canvas>
+</div></div>
+
+<!-- Photo -->
+<div class="overlay" id="o-photo"><img id="photo-img" alt="" style="max-width:92vw;max-height:86vh;border-radius:12px"></div>
+
+<script>
+/* =====================================================================
+   學習成效表（共用版）
+   每個學生用自己的連結打開：plan.html?s=學生代號
+   要新增學生：在下面 STUDENTS 加一段設定就好，不用複製整個檔案。
+   ===================================================================== */
+const FB_ROOT = 'https://math-plan-default-rtdb.asia-southeast1.firebasedatabase.app';
+const TEACHER_PW = '777';
+
+const THEMES = {
+  gold:   { bg:'#fffaf0', card:'#fffdf7', border:'#f5e2ae', accent:'#d9971f', light:'#fff3d6', accent2:'#f0b545', text:'#6b5324', muted:'#b39865', gold:'#d9971f', goldBg:'#fff3d6' },
+  teal:   { bg:'#f5faf8', card:'#ffffff', border:'#cdeae2', accent:'#2f8f7e', light:'#e3f6f1', accent2:'#4fb89f', text:'#2c4a44', muted:'#7fa89e', gold:'#d9971f', goldBg:'#fff3d6' },
+  blue:   { bg:'#f4f8fc', card:'#fbfdff', border:'#cfe0f0', accent:'#3d7cc0', light:'#e6f0fa', accent2:'#6aa6dc', text:'#2f4a66', muted:'#7f97b0', gold:'#3d7cc0', goldBg:'#e6f0fa' },
+  purple: { bg:'#f6f5fc', card:'#fdfcff', border:'#dcd8f2', accent:'#5a4fa8', light:'#ecebfa', accent2:'#8a80cc', text:'#3a3460', muted:'#8f88b8', gold:'#c98a2b', goldBg:'#fbf0dc' },
+  rose:   { bg:'#fdf6f7', card:'#fffcfc', border:'#f1d6dc', accent:'#c4536a', light:'#fbe9ed', accent2:'#e08a9b', text:'#5a3440', muted:'#b58995', gold:'#c98a2b', goldBg:'#fbf0dc' },
+};
+
+const SUBJ_COL = { ch:'#c0563a', math:'#2d6fb5', eng:'#2a8a6a', natl:'#5a7a00', soc:'#7040aa', social:'#7040aa', geo:'#1a7a5e', hist:'#8b5e00', civic:'#2a5caa' };
+const SEM_JH = [{key:'1a',lbl:'國一上'},{key:'1b',lbl:'國一下'},{key:'2a',lbl:'國二上'},{key:'2b',lbl:'國二下'},{key:'3a',lbl:'國三上'},{key:'3b',lbl:'國三下'}];
+const TIMES_JH = [{key:'1',lbl:'第1次'},{key:'2',lbl:'第2次'},{key:'3',lbl:'第3次'}];
+const SEM_EL = [{key:'3a',lbl:'三上'},{key:'3b',lbl:'三下'},{key:'4a',lbl:'四上'},{key:'4b',lbl:'四下'},{key:'5a',lbl:'五上'},{key:'5b',lbl:'五下'},{key:'6a',lbl:'六上'},{key:'6b',lbl:'六下'}];
+const TIMES_EL = [{key:'mid',lbl:'期中'},{key:'final',lbl:'期末'}];
+const JH5 = [{key:'ch',lbl:'國文'},{key:'math',lbl:'數學'},{key:'eng',lbl:'英文'},{key:'natl',lbl:'自然'},{key:'soc',lbl:'社會'}];
+
+/* ---------------- 學生設定 ----------------
+   days: 上課日（0=日 1=一 … 6=六）；tallyFrom: 「完成 x / y 次」從哪天開始算
+   items: 每次上課要記錄的項目（小考、任務、態度…）
+   reward.mode: cash（每點換錢）/ points（只集點）/ gift（禮物兌換）
+   ------------------------------------------ */
+const STUDENTS = {
+  'chenyou-r8k2': {
+    name:'辰祐', title:'數理學習成效表', heading:'MATH', sub:'每週六、日各小考一次（數學／理化）',
+    theme:'gold', db:'s1_mathplan', entryKey:'daily', start:'2026-09-01', days:[6,0], workflow:'direct',
+    tabLabel:'📖 每週小考', tally:'小考',
+    items:[
+      { type:'quiz5', field:'correct', subjField:'subject', subjects:[['math','數學'],['sci','理化']], scores:{5:1,4:0.5}, name:'小考' },
+      { type:'free' },
+    ],
+    legend:['✓ 全對 +1點','～ 錯1題 +0.5點','✗ 未達標 0點','📌 任務加點'],
+    reward:{ mode:'cash', rate:10, goal:80, settle:true },
+    currentExam:[ {key:'math',lbl:'數學',target:60,base:10,step:1,bonus:1}, {key:'natl_exam',lbl:'自然',target:70,base:10,step:1,bonus:1} ],
+    history:{ level:'jh', subjects:JH5, star:'math' },
+    rules:[
+      { title:'📖 每週小考規則', html:'上課日：<strong>每週六、日</strong>，每次小考<strong>數學或理化各 5 題</strong>。<br><br><strong>5 題全對</strong> → +<strong>1 點</strong><br><strong>錯 1 題（對 4 題）</strong> → +<strong>0.5 點</strong><br><strong>錯 2 題以上</strong> → 0 點<br><br>輸入後直接儲存即可；若要<strong>修改</strong>已存的紀錄，需輸入密碼確認。' },
+      { cls:'gold', title:'📌 自由任務', html:'老師評定可得 1–3 點，例如：帶學校數學卷給老師看、完成指定作業等。' },
+      { cls:'green', title:'🏫 數學小考加點規則', html:'學校數學小考帶卷子給老師確認：<br><strong>80 分以上</strong> → 每張得 <strong>1 點</strong><br><br>※ 每次帶幾張就算幾張，當天直接加點' },
+    ],
+  },
+
+  'hsienyu-m4p7': {
+    name:'賢祐', title:'英文學習成效表', heading:'ENGLISH', sub:'每週三、五單字小考',
+    theme:'teal', db:'s2_hsienyu_eng', entryKey:'daily', start:'2026-09-01', days:[3,5], workflow:'direct',
+    tabLabel:'📖 單字小考', tally:'小考',
+    items:[
+      { type:'quizVar' },
+      { type:'bonusCheck', flag:'paperBonus', desc:'paperDesc', pt:2, name:'🏫 安親班／學校考卷滿分', ph:'說明（例：安親班單字小考）' },
+      { type:'bonusCheck', flag:'hwBonus', desc:'hwDesc', pt:1, name:'📝 作業有完成（限老師指定作業）', ph:'作業內容（例：這次指定練習 p.10-12）' },
+    ],
+    streak:{ every:4, bonus:1 },
+    legend:['🟢 全對 +1點','🟡 錯1題 +0.5點','🔴 錯2題以上 -1點','📌 考卷／作業加點','🔥 連續4次全對 +1點'],
+    reward:{ mode:'gift' },
+    currentExam:null,
+    history:{ level:'el', subjects:[{key:'ch',lbl:'國語'},{key:'math',lbl:'數學'},{key:'eng',lbl:'英文'},{key:'natl',lbl:'自然'},{key:'soc',lbl:'社會'}], star:'eng',
+      bonus:{ eng:90, _:95 },
+      note:'國小只有<strong>期中、期末</strong>兩次考試。點擊分數即可輸入／修改：<strong>英文（⭐）90分以上開始加點，90分1點、之後每多1分+1點</strong>；<strong>其他科目95分以上開始加點，95分1點、之後每多1分+1點</strong>。' },
+    rules:[
+      { title:'📖 每週單字考規則', html:'上課日：<strong>每週三、五</strong>，單字考題數<strong>可自行調整</strong>（例如複習週對上次+這次一起考，題目變10題也沒問題）。<br><br><strong>全對</strong> → +<strong>1 點</strong><br><strong>錯 1 題</strong> → +<strong>0.5 點</strong><br><strong>錯 2 題以上</strong> → <strong>-1 點</strong><br><br>輸入後直接儲存即可；若要<strong>修改</strong>已存的紀錄，需輸入密碼確認。' },
+      { title:'🔥 連續全對加碼', html:'連續<strong>4次</strong>單字考全對（中間只要有一次錯就重新計算），額外加碼 <strong>+1 點</strong>；之後每再連續4次繼續加碼。' },
+      { cls:'gold', title:'🏫 考卷加點', html:'安親班或學校的小考／考卷拿到<strong>滿分</strong>，可以在當次上課記錄加點，一次 <strong>+2 點</strong>。' },
+      { cls:'gold', title:'📝 作業加點', html:'當次上課前<strong>老師指定的作業</strong>有完成，可以記錄加點，一次 <strong>+1 點</strong>。（僅限老師自己出的作業，<strong>不包含</strong>安親班或學校的作業）' },
+      { cls:'green', title:'📚 期中／期末考加點', html:'國小只有<strong>期中、期末</strong>兩次段考，在「歷史成績」頁登錄分數：<br><br><strong>英文</strong>：90分以上開始加點，<strong>90分 = 1點</strong>，之後每多1分 +1點（100分 = 11點）<br><strong>國語／數學／自然／社會</strong>：95分以上開始加點，<strong>95分 = 1點</strong>，之後每多1分 +1點（100分 = 6點）' },
+      { cls:'blue', title:'📁 教材雲端資料夾', html:'上課用的補充教材（單字本／文法本／故事本）都放在這個資料夾裡，方便查看。<br><a class="drive-btn" href="https://drive.google.com/drive/folders/1ycRBXLOioY-nVZCJIZkZf3vQjRKj2J0s" target="_blank" rel="noopener">📂 打開教材資料夾</a>' },
+    ],
+    defaultGifts:[
+      {id:'g1',name:'造型貼紙組',cost:15},{id:'g2',name:'動物造型橡皮擦',cost:15},{id:'g3',name:'香氛擦擦筆',cost:20},{id:'g4',name:'書包／鉛筆盒吊飾',cost:25},
+      {id:'g5',name:'Pop it 療癒玩具',cost:30},{id:'g6',name:'磁鐵書籤組',cost:35},{id:'g7',name:'迷你積木組',cost:55},{id:'g8',name:'絨毛玩偶',cost:80},
+    ],
+    giftLocked:true,
+  },
+
+  'austin-k7q2': {
+    name:'Austin', title:'英文學習成效表', heading:'ENGLISH', sub:'每週一上課・英文小考一次',
+    theme:'blue', db:'austin_engplan', entryKey:'daily', start:'2026-11-01', days:[1], workflow:'direct',
+    tabLabel:'📖 每週小考', tally:'小考',
+    items:[
+      { type:'quiz5', field:'correct', scores:{5:1,4:0.5}, name:'英文小考' },
+      { type:'schoolQuiz', pt:1, name:'學校英文小考 90 分以上' },
+      { type:'free' },
+    ],
+    legend:['✓ 全對 +1點','～ 錯1題 +0.5點','✗ 未達標 0點','🏫 學校小考90+ +1點/張','📌 任務加點'],
+    reward:{ mode:'points', goal:80, settle:true },
+    currentExam:[ {key:'eng',lbl:'英文',target:80,base:10,step:1,bonus:1} ],
+    history:{ level:'jh', subjects:JH5, star:'eng' },
+    rules:[
+      { title:'📖 每週小考規則', html:'上課日：<strong>每週一</strong>，每次上課<strong>英文小考 5 題</strong>。<br><br><strong>5 題全對</strong> → +<strong>1 點</strong><br><strong>錯 1 題（對 4 題）</strong> → +<strong>0.5 點</strong><br><strong>錯 2 題以上</strong> → 0 點<br><br>輸入後直接儲存即可；若要<strong>修改</strong>已存的紀錄，需輸入密碼確認。' },
+      { cls:'gold', title:'📌 自由任務', html:'老師評定可得 1–3 點，例如：完成指定作業、背完單字範圍等。' },
+      { cls:'green', title:'🏫 學校英文小考加點規則', html:'學校英文小考帶卷子給老師確認：<br><strong>90 分以上</strong> → 每張得 <strong>1 點</strong><br><br>※ 每次帶幾張就算幾張，當天直接加點' },
+    ],
+  },
+
+  'shihchieh-w3n9': {
+    name:'士傑', title:'學習成效表', heading:'STUDY', sub:'每週二、四、六上課',
+    theme:'purple', db:'s2_cal3', entryKey:'classes', start:'2026-05-18', tallyFrom:'2026-12-01', days:[2,4,6], workflow:'confirm',
+    tabLabel:'📖 上課', tally:'上課',
+    items:[
+      { type:'subjQuiz', key:'math', name:'數學小考', short:'數' },
+      { type:'subjQuiz', key:'eng', name:'英文小考', short:'英' },
+      { type:'subjQuizPick', subjects:[['science','理化'],['natl','自然'],['geo','地理'],['hist','歷史'],['civic','公民'],['chinese','國文'],['social','社會']] },
+      { type:'free' },
+      { type:'att' },
+    ],
+    legend:['數／英／第三科 對4題以上各 +1點','📌 任務加點','🟠 等老師確認'],
+    reward:{ mode:'cash', rate:10, goal:150, settle:false },
+    currentExam:[
+      {key:'ch',lbl:'國文',target:60,base:10,step:5,bonus:5},{key:'math',lbl:'數學',target:50,base:10,step:1,bonus:1},
+      {key:'eng',lbl:'英文',target:50,base:10,step:1,bonus:1},{key:'natl',lbl:'自然',target:60,base:10,step:5,bonus:5},
+      {key:'geo',lbl:'地理',target:80,base:10,step:5,bonus:5},{key:'hist',lbl:'歷史',target:80,base:10,step:5,bonus:5},
+      {key:'civic',lbl:'公民',target:80,base:10,step:5,bonus:5},
+    ],
+    history:{ level:'jh', star:null, requireAllForTotal:true,
+      subjects:[{key:'ch',lbl:'國文'},{key:'math',lbl:'數學'},{key:'eng',lbl:'英文'},{key:'natl',lbl:'自然'},{key:'geo',lbl:'地理'},{key:'hist',lbl:'歷史'},{key:'civic',lbl:'公民'},{key:'soc',lbl:'社會',avgOf:['geo','hist','civic']}],
+      totalOf:['ch','math','eng','natl','soc'],
+      note:'社會 = (地理＋歷史＋公民) ÷ 3 自動計算・總分 = 國文＋數學＋英文＋自然＋社會' },
+    rules:[
+      { title:'📖 上課集點規則', html:'每次上課可從以下項目各得點數：<br>① 數學小考：5 題答對 4 題以上 → 得 <strong>1 點</strong><br>② 英文小考：5 題答對 4 題以上 → 得 <strong>1 點</strong><br>③ 第三科小考：5 題答對 4 題以上 → 得 <strong>1 點</strong><br>④ 自由任務：老師評定，可得 <strong>1–3 點</strong><br>⑤ 上課態度：老師評定專注認真 → 得 <strong>1 點</strong><br><br>填好後按儲存，<strong>老師確認</strong>後就會鎖定。' },
+      { cls:'green', title:'🏫 學校小考加點規則', html:'學校小考帶卷子給老師確認，達標每張得 1 點：<br>數學、英文：<strong>60 分以上</strong><br>國文、自然：<strong>70 分以上</strong><br>社會（地理／歷史／公民）：<strong>80 分以上</strong><br>※ 每次帶幾張就算幾張，當天直接加點' },
+    ],
+  },
+
+  'yuni-c6t5': {
+    name:'yuni', title:'學習成效表', heading:'DAILY', sub:'每天數學、英文各寫 1 題',
+    theme:'rose', db:'s3_daily', entryKey:'daily', start:'2026-05-18', tallyFrom:'2026-12-01', days:[0,1,2,3,4,5,6], workflow:'confirm',
+    tabLabel:'📖 每日練習', tally:'練習',
+    items:[
+      { type:'check', key:'math', name:'數學：寫 1 題', short:'數', ph:'範圍（例：3-2）' },
+      { type:'check', key:'eng', name:'英文：寫 1 題', short:'英', ph:'範圍（例：L5）' },
+      { type:'free' },
+    ],
+    legend:['數／英 各完成 +1點','📌 任務加點','🟠 等老師確認'],
+    reward:{ mode:'cash', rate:10, goal:150, settle:false },
+    currentExam:[
+      {key:'ch',lbl:'國文',target:70,base:10,step:5,bonus:5},{key:'math',lbl:'數學',target:60,base:10,step:1,bonus:1},
+      {key:'eng',lbl:'英文',target:60,base:10,step:1,bonus:1},{key:'natl',lbl:'自然',target:80,base:10,step:5,bonus:5},
+      {key:'social',lbl:'社會',target:80,base:10,step:5,bonus:5},
+    ],
+    history:{ level:'jh', star:null, requireAllForTotal:true,
+      subjects:[{key:'ch',lbl:'國文'},{key:'math',lbl:'數學'},{key:'eng',lbl:'英文'},{key:'natl',lbl:'自然'},{key:'social',lbl:'社會'}] },
+    rules:[
+      { title:'📖 每日練習集點', html:'每天完成以下任務各得 1 點：<br>① 數學：每天寫 1 題（可填範圍）<br>② 英文：每天寫 1 題（可填範圍）<br>③ 自由任務：老師評定，可得 1–3 點<br><br>填好後按儲存，<strong>老師確認</strong>後就會鎖定。' },
+      { cls:'green', title:'🏫 學校小考加點規則', html:'學校小考帶卷子給老師確認，達標每張得 1 點：<br>數學、英文：<strong>70 分以上</strong><br>國文、自然：<strong>80 分以上</strong><br>社會（地理／歷史／公民）：<strong>90 分以上</strong><br>※ 每次帶幾張就算幾張，當天直接加點' },
+    ],
+  },
+};
+
+/* ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has = v => v !== null && v !== undefined && v !== '';
+const today = new Date(); today.setHours(0,0,0,0);
+const dk = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseDk = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const fmtDay = d => `${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`;
+const dowMon = d => (d.getDay() + 6) % 7;
+const round1 = n => Math.round(n * 10) / 10;
+
+const code = (new URLSearchParams(location.search).get('s') || '').trim();
+const CFG = STUDENTS[code];
+let data = {};
+let loadedOK = false;
+
+
+function applyTheme() {
+  const t = THEMES[CFG.theme] || THEMES.blue, r = document.documentElement.style;
+  r.setProperty('--bg', t.bg); r.setProperty('--card', t.card); r.setProperty('--border', t.border);
+  r.setProperty('--accent', t.accent); r.setProperty('--accent-light', t.light); r.setProperty('--accent2', t.accent2);
+  r.setProperty('--text', t.text); r.setProperty('--muted', t.muted); r.setProperty('--gold', t.gold); r.setProperty('--gold-bg', t.goldBg);
+}
+
+/* ---------------- data ---------------- */
+const FB_URL = () => `${FB_ROOT}/${CFG.db}.json`;
+async function load() {
+  try {
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 15000);
+    const r = await fetch(FB_URL(), { signal: ctrl.signal, cache: 'no-store' });
+    clearTimeout(timer);
+    if (r.ok) { const j = await r.json(); if (j && typeof j === 'object') data = j; loadedOK = true; }
+  } catch (e) { console.warn('load failed', e); }
+  if (!loadedOK) showBanner('⚠️ 雲端資料讀取失敗，目前看到的不是最新資料。為了保護資料，暫時不能儲存，請重新整理頁面。');
+  const K = CFG.entryKey;
+  if (!data[K] || typeof data[K] !== 'object') data[K] = {};
+  if (!data.exam || typeof data.exam !== 'object') data.exam = {};
+  if (!data.examTargets) data.examTargets = {};
+  if (!Array.isArray(data.countdowns)) data.countdowns = data.countdowns ? Object.values(data.countdowns) : [];
+  if (!Array.isArray(data.settlements)) data.settlements = data.settlements ? Object.values(data.settlements) : [];
+  if (CFG.reward.mode === 'gift') {
+    if (!Array.isArray(data.gifts)) data.gifts = data.gifts ? Object.values(data.gifts) : JSON.parse(JSON.stringify(CFG.defaultGifts || []));
+    if (!Array.isArray(data.redemptions)) data.redemptions = data.redemptions ? Object.values(data.redemptions) : [];
+    if (!Array.isArray(data.wishes)) data.wishes = data.wishes ? Object.values(data.wishes) : [];
+  }
+}
+async function save() {
+  if (!loadedOK) { alert('雲端資料還沒成功讀取，這次的修改沒有儲存。請重新整理頁面後再試一次。'); return false; }
+  try {
+    const r = await fetch(FB_URL(), { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return true;
+  } catch (e) { alert('⚠️ 儲存失敗（可能是網路問題），請稍後再試或重新整理頁面。'); return false; }
+}
+function showBanner(msg) { let b = $('net-banner'); if (!b) { b = document.createElement('div'); b.id = 'net-banner'; b.className = 'banner'; $('app').prepend(b); } b.textContent = msg; }
+const entries = () => data[CFG.entryKey];
+
+/* ---------------- items（每次上課的記錄項目） ---------------- */
+let M = null; // modal state
+function mlabel(t) { const d = document.createElement('div'); d.className = 'mlabel'; d.textContent = t; return d; }
+function chipRow(opts, val, onPick, locked) {
+  const w = document.createElement('div'); w.className = 'chips';
+  opts.forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (String(o.v) === String(val) ? ' on' : '');
+    b.textContent = o.l; b.disabled = locked; b.onclick = () => onPick(String(o.v)); w.appendChild(b); });
+  return w;
+}
+function textIn(val, ph, onIn, locked) { const i = document.createElement('input'); i.className = 'tin'; i.value = val; i.placeholder = ph || ''; i.disabled = locked; i.oninput = () => onIn(i.value); return i; }
+function toggleBtn(on, text, onTog, locked) { const b = document.createElement('button'); b.type = 'button'; b.className = 'toggle' + (on ? ' on' : ''); b.disabled = locked;
+  b.innerHTML = `<span>${text}</span><span>${on ? '✅' : '☐'}</span>`; b.onclick = onTog; return b; }
+
+const IT = {
+  quiz5: {
+    init: (it, e) => ({ subj: it.subjects ? (e[it.subjField] || '') : '', c: has(e[it.field]) ? String(e[it.field]) : '' }),
+    render(it, st, box, lk) {
+      if (it.subjects) { box.append(mlabel('科目')); box.append(chipRow(it.subjects.map(([v,l]) => ({v,l})), st.subj, v => { st.subj = v; renderEntryBody(); }, lk)); }
+      box.append(mlabel(`${it.name}・對題數（共 5 題）`));
+      box.append(chipRow([5,4,3,2,1,0].map(n => ({ v:n, l: n===5 ? '5 全對' : n===4 ? '4 錯1題' : String(n) })), st.c, v => { st.c = v; renderEntryBody(); }, lk));
+    },
+    pts: (it, e) => has(e[it.field]) ? (it.scores[parseInt(e[it.field])] || 0) : 0,
+    preview(it, st) { if (st.c === '') return ''; const p = it.scores[parseInt(st.c)] || 0; return `${it.name} ${st.c}/5 → ${p > 0 ? '+' + p + ' 點' : '未達標 0 點'}`; },
+    validate: (it, st) => (it.subjects && !st.subj) ? '請選擇科目' : (st.c === '' ? '請選擇對題數' : ''),
+    entered: (it, st) => st.c !== '',
+    save(it, st, e) { e[it.field] = parseInt(st.c); if (it.subjects) e[it.subjField] = st.subj; },
+    cell(it, e) { if (!has(e[it.field])) return ''; const p = IT.quiz5.pts(it, e); return `<span class="cell-ic">${p >= 1 ? '✓' : p > 0 ? '～' : '✗'}</span>`; },
+  },
+  quizVar: {
+    calc(t, c) { t = parseInt(t); c = parseInt(c); if (isNaN(t) || isNaN(c) || t <= 0) return null; const w = t - c; return w <= 0 ? 1 : w === 1 ? 0.5 : -1; },
+    init: (it, e) => ({ t: has(e.total) ? String(e.total) : '5', c: has(e.correct) ? String(e.correct) : '', r: e.wordRange || '' }),
+    render(it, st, box, lk) {
+      box.append(mlabel('本次題數 ／ 對題數'));
+      const row = document.createElement('div'); row.className = 'em-row';
+      row.innerHTML = '共 <input type="number" class="num" min="1" max="50"> 題，對 <input type="number" class="num" min="0" max="50"> 題';
+      const [ti, ci] = row.querySelectorAll('input'); ti.value = st.t; ci.value = st.c; ti.disabled = ci.disabled = lk;
+      ti.oninput = () => { st.t = ti.value; updPreview(); }; ci.oninput = () => { st.c = ci.value; updPreview(); };
+      box.append(row);
+      box.append(mlabel('📖 單字範圍')); box.append(textIn(st.r, '例：第20頁到第25頁 / Unit 4', v => st.r = v, lk));
+    },
+    pts(it, e) { if (!has(e.correct)) return 0; const p = IT.quizVar.calc(e.total || 5, e.correct); return p === null ? -1 : p; },
+    full(e) { const t = parseInt(e.total || 5), c = parseInt(e.correct); return !isNaN(c) && !isNaN(t) && c >= t; },
+    preview(it, st) { if (st.c === '') return ''; const t = parseInt(st.t), c = parseInt(st.c); if (c > t) return '對題數不能比總題數多喔';
+      const p = IT.quizVar.calc(t, c); if (p === null) return ''; return `${c}/${t} → ${p > 0 ? '+' + p + ' 點' : '扣 ' + Math.abs(p) + ' 點'}`; },
+    validate(it, st) { const t = parseInt(st.t), c = parseInt(st.c);
+      if (isNaN(t) || t <= 0) return '請輸入本次題數'; if (st.c === '' || isNaN(c) || c < 0) return '請輸入對題數'; if (c > t) return '對題數不能比總題數多喔'; return ''; },
+    entered: (it, st) => st.c !== '',
+    save(it, st, e) { e.total = parseInt(st.t) || 5; e.correct = parseInt(st.c); e.wordRange = st.r; },
+    cell(it, e) { if (!has(e.correct)) return ''; const p = IT.quizVar.pts(it, e); return `<span class="cell-badge ${p >= 1 ? 'ok' : p > 0 ? 'mid' : 'bad'}"></span>`; },
+  },
+  subjQuiz: {
+    init: (it, e) => ({ sc: has(e[it.key]?.score) ? String(e[it.key].score) : '', r: e[it.key]?.range || '' }),
+    render(it, st, box, lk) {
+      box.append(mlabel(`${it.name}・對題數（5 題，對 4 題以上 +1）`));
+      box.append(chipRow(['5','4','3','2','1','0'].map(v => ({v, l:v})), st.sc, v => { st.sc = st.sc === v ? '' : v; renderEntryBody(); }, lk));
+      box.append(textIn(st.r, '範圍（例：4-1）', v => st.r = v, lk));
+    },
+    pts: (it, e) => e[it.key]?.pt === 1 ? 1 : 0,
+    preview: (it, st) => st.sc === '' ? '' : `${it.name.replace('小考','')} ${st.sc}/5${parseInt(st.sc) >= 4 ? ' +1' : ''}`,
+    validate: () => '', entered: (it, st) => st.sc !== '',
+    save(it, st, e) { const s = st.sc === '' ? null : parseInt(st.sc); e[it.key] = { score:s, range:st.r, pt:(s !== null && s >= 4) ? 1 : 0 }; },
+    cell: (it, e) => `<span class="pill" style="opacity:${e[it.key]?.pt === 1 ? 1 : 0.3}">${it.short}</span>`,
+  },
+  subjQuizPick: {
+    init: (it, e) => ({ subj: e.t3?.subj || '', sc: has(e.t3?.score) ? String(e.t3.score) : '', r: e.t3?.range || '' }),
+    render(it, st, box, lk) {
+      box.append(mlabel('第三科小考・科目'));
+      box.append(chipRow(it.subjects.map(([v,l]) => ({v,l})), st.subj, v => { st.subj = st.subj === v ? '' : v; renderEntryBody(); }, lk));
+      box.append(mlabel('第三科・對題數（對 4 題以上 +1）'));
+      box.append(chipRow(['5','4','3','2','1','0'].map(v => ({v, l:v})), st.sc, v => { st.sc = st.sc === v ? '' : v; renderEntryBody(); }, lk));
+      box.append(textIn(st.r, '範圍', v => st.r = v, lk));
+    },
+    pts: (it, e) => e.t3?.pt === 1 ? 1 : 0,
+    preview(it, st) { if (!st.subj || st.sc === '') return ''; const l = (it.subjects.find(s => s[0] === st.subj) || [,''])[1]; return `${l} ${st.sc}/5${parseInt(st.sc) >= 4 ? ' +1' : ''}`; },
+    validate: (it, st) => (st.sc !== '' && !st.subj) ? '第三科請選科目' : '',
+    entered: (it, st) => st.sc !== '',
+    save(it, st, e) { const s = st.sc === '' ? null : parseInt(st.sc); e.t3 = { subj:st.subj, score:s, range:st.r, pt:(st.subj && s !== null && s >= 4) ? 1 : 0 }; },
+    cell(it, e) { if (!e.t3?.subj) return ''; const l = (it.subjects.find(s => s[0] === e.t3.subj) || [,'?'])[1]; return `<span class="pill" style="opacity:${e.t3.pt === 1 ? 1 : 0.3}">${l.slice(0,2)}</span>`; },
+  },
+  check: {
+    init: (it, e) => ({ on: !!e[it.key], r: e[it.key + 'Range'] || '' }),
+    render(it, st, box, lk) { box.append(toggleBtn(st.on, `${it.name} +1點`, () => { st.on = !st.on; renderEntryBody(); }, lk)); box.append(textIn(st.r, it.ph, v => st.r = v, lk)); },
+    pts: (it, e) => e[it.key] ? 1 : 0,
+    preview: (it, st) => st.on ? `${it.short} ✓` : '',
+    validate: () => '', entered: (it, st) => st.on,
+    save(it, st, e) { e[it.key] = st.on; e[it.key + 'Range'] = st.r; },
+    cell: (it, e) => `<span class="pill" style="opacity:${e[it.key] ? 1 : 0.3}">${it.short}${e[it.key] ? '✓' : ''}</span>`,
+  },
+  bonusCheck: {
+    pin: true,
+    init: (it, e) => ({ on: !!e[it.flag], d: e[it.desc] || '' }),
+    render(it, st, box, lk) { box.append(mlabel(it.name.split(' ')[0] + ' 加點')); box.append(toggleBtn(st.on, `${it.name.split(' ').slice(1).join(' ')} +${it.pt}點`, () => { st.on = !st.on; renderEntryBody(); }, lk)); box.append(textIn(st.d, it.ph, v => st.d = v, lk)); },
+    pts: (it, e) => e[it.flag] ? it.pt : 0,
+    preview: (it, st) => st.on ? `加點 +${it.pt}` : '',
+    validate: () => '', entered: () => false,
+    save(it, st, e) { e[it.flag] = st.on; e[it.desc] = st.d; },
+    cell: () => '',
+  },
+  free: {
+    pin: true,
+    init: (it, e) => ({ d: e.free?.desc || '', p: String(parseInt(e.free?.pt || 0) || 0) }),
+    render(it, st, box, lk) { box.append(mlabel('📌 自由任務（老師評定）')); box.append(chipRow([0,1,2,3].map(n => ({v:n, l: n ? '+' + n + ' 點' : '0'})), st.p, v => { st.p = v; renderEntryBody(); }, lk));
+      box.append(textIn(st.d, '說明（例：完成指定作業）', v => st.d = v, lk)); },
+    pts: (it, e) => Math.min(3, parseInt(e.free?.pt || 0) || 0),
+    preview: (it, st) => parseInt(st.p) ? `任務 +${st.p}` : '',
+    validate: () => '', entered: () => false,
+    save(it, st, e) { e.free = { desc: st.d, pt: parseInt(st.p) || 0 }; },
+    cell: () => '',
+  },
+  att: {
+    init: (it, e) => ({ on: e.att === 1 }),
+    render(it, st, box, lk) { box.append(mlabel('🙂 上課態度（老師評定）')); box.append(toggleBtn(st.on, '專注認真 +1點', () => { st.on = !st.on; renderEntryBody(); }, lk)); },
+    pts: (it, e) => e.att === 1 ? 1 : 0,
+    preview: (it, st) => st.on ? '態度 +1' : '',
+    validate: () => '', entered: () => false,
+    save(it, st, e) { e.att = st.on ? 1 : 0; },
+    cell: () => '',
+  },
+  schoolQuiz: {
+    init: (it, e) => ({ n: String(parseInt(e.schoolQuiz || 0) || 0) }),
+    render(it, st, box, lk) { box.append(mlabel(`🏫 ${it.name}（張數）`)); box.append(chipRow([0,1,2,3,4,5].map(n => ({v:n, l: n + ' 張'})), st.n, v => { st.n = v; renderEntryBody(); }, lk)); },
+    pts: (it, e) => (parseInt(e.schoolQuiz || 0) || 0) * it.pt,
+    preview: (it, st) => parseInt(st.n) ? `學校小考 +${parseInt(st.n) * it.pt}` : '',
+    validate: () => '', entered: () => false,
+    save(it, st, e) { e.schoolQuiz = parseInt(st.n) || 0; },
+    cell: (it, e) => parseInt(e.schoolQuiz || 0) > 0 ? `<span class="cell-sm">🏫${e.schoolQuiz}</span>` : '',
+  },
+};
+
+/* ---------------- points ---------------- */
+function entryPts(e) { if (!e) return 0; return CFG.items.reduce((s, it) => s + IT[it.type].pts(it, e), 0); }
+function entryPinned(e) { return CFG.items.some(it => IT[it.type].pin && IT[it.type].pts(it, e) > 0); }
+function baseline() { return CFG.reward.settle ? (data.settleBaseline || null) : null; }
+function sessionPts() {
+  const b = baseline(); let p = 0;
+  Object.entries(entries()).forEach(([k, e]) => { if (b && k < b) return; p += entryPts(e); });
+  return p;
+}
+function streakInfo() {
+  if (!CFG.streak) return { bonus:0, cur:0, marks:new Set() };
+  const keys = Object.keys(entries()).filter(k => entries()[k]?.status === 'confirmed').sort();
+  let cur = 0, bonus = 0; const marks = new Set();
+  keys.forEach(k => { if (IT.quizVar.full(entries()[k])) { cur++; if (cur % CFG.streak.every === 0) { bonus += CFG.streak.bonus; marks.add(k); } } else cur = 0; });
+  return { bonus, cur, marks };
+}
+function examTarget(c) { const t = data.examTargets?.[c.key]; return has(t) ? Number(t) : c.target; }
+function ePts(score, c, target) {
+  if (!has(score)) return 0; const s = parseFloat(score), t = target ?? examTarget(c);
+  if (isNaN(s) || s < t) return 0; return c.base + Math.floor((s - t) / c.step) * c.bonus;
+}
+function currentExamPts() { return (CFG.currentExam || []).reduce((s, c) => s + ePts(data.exam[c.key], c), 0); }
+function histBonus(subKey, score) {
+  const b = CFG.history.bonus; if (!b || !has(score)) return 0;
+  const th = b[subKey] ?? b._; const s = parseInt(score); if (isNaN(s) || s < th) return 0; return s - th + 1;
+}
+function histKey(sub, sem, t) { return `hist_${sub}_${sem}_${t}`; }
+function histBonusPts() {
+  if (!CFG.history.bonus) return 0; let p = 0; const H = histMeta();
+  H.sems.forEach(sem => H.times.forEach(t => H.subjects.forEach(sub => { if (!sub.avgOf) p += histBonus(sub.key, data.exam[histKey(sub.key, sem.key, t.key)]); })));
+  return p;
+}
+function redeemed() { return (data.redemptions || []).reduce((s, r) => s + (parseFloat(r.cost) || 0), 0); }
+function earnedTotal() { return sessionPts() + streakInfo().bonus + currentExamPts() + histBonusPts(); }
+function balance() { return CFG.reward.mode === 'gift' ? Math.max(0, earnedTotal() - redeemed()) : earnedTotal(); }
+
+/* ---------------- layout ---------------- */
+function init() {
+  applyTheme();
+  document.title = `${CFG.name} - ${CFG.title}`;
+  const tabs = [['daily', CFG.tabLabel]];
+  if (CFG.currentExam) tabs.push(['exam', '📝 段考成績']);
+  tabs.push(['history', '📊 歷史成績']);
+  if (CFG.reward.mode === 'gift') tabs.push(['gift', '🎁 禮物兌換']);
+  tabs.push(['rules', '📋 規則']);
+  $('app').innerHTML = `
+    <div class="header"><div class="header-bubble">${esc(CFG.name)} 的${esc(CFG.title)}</div><h1>${esc(CFG.heading)}</h1><p>${esc(CFG.sub)}</p><div class="header-deco"></div></div>
+    <div class="countdown-wrap" id="cd-wrap"></div>
+    <div class="pts-bar" id="pts-bar"></div>
+    <div class="tabs">${tabs.map(([id, l], i) => `<button class="tab${i ? '' : ' active'}" data-tab="${id}">${l}</button>`).join('')}</div>
+    <div class="section active" id="s-daily">
+      <div class="stat-row"><span>${CFG.tally}完成 <strong id="tally-done">0</strong> / <span id="tally-total">0</span> 次</span><span class="gold" id="tally-pts"></span></div>
+      ${CFG.streak ? '<div class="stat-row" id="streak-row"></div>' : ''}
+      <div class="legend">${CFG.legend.map(l => `<div class="leg">${l}</div>`).join('')}</div>
+      <div class="cal-nav"><button class="cal-nav-btn" id="cal-prev">‹</button><div class="cal-nav-label" id="cal-label"></div><button class="cal-nav-btn" id="cal-next">›</button></div>
+      <div id="calendar"></div>
+    </div>
+    ${CFG.currentExam ? '<div class="section" id="s-exam"><div id="exam-cards"></div></div>' : ''}
+    <div class="section" id="s-history">
+      ${CFG.history.note ? `<div class="note-box">${CFG.history.note}</div>` : ''}
+      <div class="chart-card"><h2>📈 成績趨勢</h2><button class="chart-expand" id="chart-expand" title="放大">＋</button>
+        <div class="fbtns" id="ch-type"></div><div class="fbtns" id="ch-sem"></div>
+        <canvas id="ch-canvas" style="width:100%;max-height:260px"></canvas><div class="chart-status" id="ch-status" style="display:none"></div></div>
+      <div class="hist-wrap"><table class="hist" id="hist-table"></table></div>
+    </div>
+    ${CFG.reward.mode === 'gift' ? giftSectionHtml() : ''}
+    <div class="section" id="s-rules"></div>`;
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  $('cal-prev').onclick = () => { calView = clampView(calView.y, calView.m - 1); buildCal(); };
+  $('cal-next').onclick = () => { calView = clampView(calView.y, calView.m + 1); buildCal(); };
+  $('chart-expand').onclick = openChartModal;
+  load().then(renderAll);
+  loadChartLib();
+}
+function renderAll() { renderCountdown(); renderPtsBar(); buildCal(); if (CFG.currentExam) buildExam(); buildHistory(); buildRules(); if (CFG.reward.mode === 'gift') buildGift(); }
+function refresh() { renderPtsBar(); buildCal(); if (CFG.currentExam) buildExam(); }
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 's-' + t));
+  if (t === 'history') { try { buildHistory(); } catch (e) { console.error(e); } }
+  if (t === 'gift') buildGift();
+}
+
+/* ---------------- points bar ---------------- */
+function renderPtsBar() {
+  const R = CFG.reward, bal = balance(), earned = earnedTotal();
+  let right = '', prog = 0, note = '';
+  if (R.mode === 'cash') { right = `可換<br><b>${(bal * R.rate).toLocaleString()} 元</b>`; prog = bal / R.goal; note = `段考後可換現金或選商品，<strong>每點 ${R.rate} 元</strong>`; }
+  else if (R.mode === 'points') { prog = bal / R.goal; note = '認真上課、努力考試，<strong>一點一點集起來！</strong>'; }
+  else {
+    right = `累積 <b>${round1(earned)}</b><br>已兌換 <b>${round1(redeemed())}</b>`;
+    const next = (data.gifts || []).slice().sort((a,b) => a.cost - b.cost).find(g => g.cost > bal);
+    prog = next ? bal / next.cost : ((data.gifts || []).length ? 1 : 0);
+    note = `<button class="link-btn" id="goto-gift">🎁 ${next ? `再 ${round1(next.cost - bal)} 點可以換「${esc(next.name)}」` : '前往兌換禮物'}</button>`;
+  }
+  let settle = '';
+  if (R.settle) {
+    const last = data.settlements[data.settlements.length - 1];
+    settle = `<div class="settle-row"><span>${last ? `上次結算：${esc(last.date)}（${last.points} 點${R.mode === 'cash' ? ` / ${last.money} 元` : ''}）` : '尚未結算過'}</span><button class="settle-btn" id="settle-btn">✓ 本期已結算</button></div>`;
+  }
+  $('pts-bar').innerHTML = `<div class="pts-top"><div><div class="pts-num">${round1(bal)}</div><div class="pts-sub">${R.mode === 'gift' ? '可兌換點數' : '累積點數'}</div></div><div class="pts-right">${right}</div></div>
+    <div class="prog-w"><div class="prog-f" style="width:${Math.max(0, Math.min(100, prog * 100))}%"></div></div><div class="redeem">${note}</div>${settle}`;
+  if ($('goto-gift')) $('goto-gift').onclick = () => switchTab('gift');
+  if ($('settle-btn')) $('settle-btn').onclick = doSettle;
+  // stats on daily tab
+  const t = tally(); $('tally-done').textContent = t.done; $('tally-total').textContent = t.total;
+  const sp = sessionPts(), si = streakInfo();
+  $('tally-pts').textContent = `${CFG.tally}點數：${round1(sp + si.bonus)} 點`;
+  if (CFG.streak) $('streak-row').innerHTML = `<span>🔥 連續全對 <strong>${si.cur}</strong> 次</span><span class="gold">${si.cur && si.cur % CFG.streak.every === 0 ? '已加碼！' : `再 ${CFG.streak.every - (si.cur % CFG.streak.every)} 次加碼 +${CFG.streak.bonus}`}</span>`;
+}
+function tally() {
+  let total = 0, done = 0; const b = baseline();
+  const from = [CFG.start, CFG.tallyFrom, b].filter(Boolean).sort().pop(); const cur = parseDk(from); const end = new Date(today); end.setDate(end.getDate() + 1);
+  while (cur < end) { if (CFG.days.includes(cur.getDay())) { total++; if (entries()[dk(cur)]) done++; } cur.setDate(cur.getDate() + 1); }
+  return { done, total };
+}
+async function doSettle() {
+  const R = CFG.reward, sp = sessionPts(), ex = currentExamPts(), pts = round1(sp + ex);
+  const lines = (CFG.currentExam || []).filter(c => ePts(data.exam[c.key], c) > 0).map(c => `・${c.lbl}段考 ${data.exam[c.key]} 分：${ePts(data.exam[c.key], c)} 點`).join('\n');
+  const money = R.mode === 'cash' ? Math.round(pts * R.rate) : null;
+  if (!confirm(`確定要結算本期嗎？\n\n上課紀錄：${round1(sp)} 點\n段考達標：${ex} 點${lines ? '\n' + lines : ''}\n合計：${pts} 點${money !== null ? `（${money} 元）` : ''}\n\n結算後，上課紀錄會保留但不再計入下一期；段考成績會一起清空，點數從 0 重新累計。`)) return;
+  const snap = {};
+  (CFG.currentExam || []).forEach(c => { const sc = data.exam[c.key]; if (has(sc)) { snap[c.key] = { score:sc, target:examTarget(c), pts:ePts(sc, c) }; delete data.exam[c.key]; } });
+  const rec = { date: dk(today), points: pts, quizPts: round1(sp), examPts: ex, exam: snap }; if (money !== null) rec.money = money;
+  data.settlements.push(rec); data.settleBaseline = dk(today);
+  await save(); refresh();
+}
+
+/* ---------------- calendar ---------------- */
+let calView = null;
+const planStart = () => parseDk(CFG.start);
+const planEnd = () => new Date(today.getFullYear() + 1, today.getMonth() + 1, 1);
+function clampView(y, m) {
+  const d = new Date(y, m, 1), s = planStart(), e = planEnd();
+  const min = new Date(s.getFullYear(), s.getMonth(), 1), max = new Date(e.getFullYear(), e.getMonth() - 1, 1);
+  const r = d < min ? min : d > max ? max : d; return { y: r.getFullYear(), m: r.getMonth() };
+}
+function buildCal() {
+  if (!calView) calView = clampView(today.getFullYear(), today.getMonth());
+  const ms = new Date(calView.y, calView.m, 1), me = new Date(calView.y, calView.m + 1, 1);
+  const s = planStart(), e = planEnd(), si = streakInfo();
+  $('cal-label').textContent = `${calView.y} 年 ${calView.m + 1} 月`;
+  $('cal-prev').disabled = ms <= new Date(s.getFullYear(), s.getMonth(), 1);
+  $('cal-next').disabled = ms >= new Date(e.getFullYear(), e.getMonth() - 1, 1);
+  let html = '<div class="cal-wd">' + '一二三四五六日'.split('').map(w => `<span>${w}</span>`).join('') + '</div><div class="cal-grid">';
+  for (let i = 0; i < dowMon(ms); i++) html += '<div class="cal-cell empty"></div>';
+  for (const d = new Date(ms); d < me; d.setDate(d.getDate() + 1)) {
+    const key = dk(d), en = entries()[key], inR = d >= s && d < e && (CFG.days.includes(d.getDay()) || !!en);
+    const cls = ['cal-cell']; if (!inR) cls.push('outrange'); if (d.getTime() === today.getTime()) cls.push('today');
+    let inner = `<div class="cell-date">${d.getDate()}</div>`;
+    if (inR) {
+      if (en) {
+        cls.push(en.status === 'pending' ? 'pending' : 'done');
+        let items = CFG.items.map(it => IT[it.type].cell(it, en)).join('');
+        if (entryPinned(en)) items += '<span class="cell-sm">📌</span>';
+        if (si.marks.has(key)) items += '<span class="cell-sm">🔥</span>';
+        if (en.status === 'pending') items += '<span class="cell-sm">🟠</span>';
+        inner += `<div class="cell-items">${items}</div>`;
+      } else inner += '<div class="cell-dot"></div>';
+    }
+    html += `<div class="${cls.join(' ')}" ${inR ? `data-k="${key}"` : ''}>${inner}</div>`;
+  }
+  $('calendar').innerHTML = html + '</div>';
+  $('calendar').querySelectorAll('[data-k]').forEach(c => c.onclick = () => openEntry(c.dataset.k));
+}
+
+/* ---------------- entry modal ---------------- */
+function openEntry(key) {
+  const e = entries()[key] || {};
+  M = { key, status: e.status || null, unlocked: false, st: CFG.items.map(it => IT[it.type].init(it, e)) };
+  $('en-title').textContent = fmtDay(parseDk(key));
+  $('en-sub').textContent = CFG.sub;
+  renderEntryBody();
+  $('o-entry').classList.add('show');
+}
+function entryLocked() { return M.status === 'confirmed' && !M.unlocked; }
+function renderEntryBody() {
+  const box = $('en-body'); box.innerHTML = ''; const lk = entryLocked();
+  CFG.items.forEach((it, i) => IT[it.type].render(it, M.st[i], box, lk));
+  const sn = $('en-status');
+  sn.innerHTML = M.status === 'confirmed' ? `<div class="status-note confirmed">✅ ${CFG.workflow === 'confirm' ? '老師已確認' : '已儲存'}${lk ? '（如需修改請按「老師修改」）' : ''}</div>`
+    : M.status === 'pending' ? '<div class="status-note pending">🟠 等待老師確認中</div>' : '';
+  updPreview(); renderEntryBtns();
+}
+function updPreview() {
+  const parts = CFG.items.map((it, i) => IT[it.type].preview(it, M.st[i])).filter(Boolean);
+  const tmp = {}; let total = 0; let ok = true;
+  CFG.items.forEach((it, i) => { try { if (!IT[it.type].validate(it, M.st[i])) IT[it.type].save(it, M.st[i], tmp); else ok = false; } catch (e) { ok = false; } });
+  CFG.items.forEach(it => { try { total += IT[it.type].pts(it, tmp); } catch (e) {} });
+  $('en-prev').textContent = parts.length ? `${parts.join('・')}${ok ? `　＝ 共 ${round1(total)} 點` : ''}` : '填好後會顯示可得點數';
+}
+function renderEntryBtns() {
+  const b = $('en-btns'), exists = !!entries()[M.key];
+  if (entryLocked()) {
+    b.innerHTML = '<button class="btn btn-c" data-a="close">關閉</button><button class="btn btn-e" data-a="unlock">老師修改 ✏️</button>';
+  } else {
+    let h = '';
+    if (exists && (M.unlocked || CFG.workflow === 'confirm')) h += '<button class="btn btn-x" data-a="clear">清除</button>';
+    h += '<button class="btn btn-c" data-a="close">取消</button><button class="btn btn-s" data-a="save">儲存</button>';
+    if (CFG.workflow === 'confirm' && M.status === 'pending' && !M.unlocked) h += '<button class="btn btn-t" style="flex-basis:100%" data-a="confirm">老師確認 ✓</button>';
+    b.innerHTML = h;
+  }
+  b.querySelectorAll('[data-a]').forEach(x => x.onclick = () => entryAction(x.dataset.a));
+}
+async function entryAction(a) {
+  if (a === 'close') return closeEntry();
+  if (a === 'unlock') return askPw('✏️ 老師修改', () => { M.unlocked = true; renderEntryBody(); });
+  if (a === 'clear') { if (!confirm('確定要清除這天的紀錄嗎？')) return; delete entries()[M.key]; if (await save()) { closeEntry(); refresh(); } return; }
+  if (a === 'confirm') return askPw('✅ 老師確認', async () => { const ok = await writeEntry('confirmed'); if (ok) { closeEntry(); refresh(); } });
+  if (a === 'save') {
+    let status;
+    if (CFG.workflow === 'direct' || M.unlocked) status = 'confirmed';
+    else status = CFG.items.some((it, i) => IT[it.type].entered(it, M.st[i])) ? 'pending' : null;
+    if (await writeEntry(status)) { closeEntry(); refresh(); }
+  }
+}
+async function writeEntry(status) {
+  for (let i = 0; i < CFG.items.length; i++) {
+    const it = CFG.items[i]; const err = IT[it.type].validate(it, M.st[i]);
+    if (err && (CFG.workflow === 'direct' || IT[it.type].entered(it, M.st[i]) || it.type === 'subjQuizPick')) { alert(err); return false; }
+  }
+  const prev = entries()[M.key] || {};
+  const e = Object.assign({}, prev);
+  CFG.items.forEach((it, i) => IT[it.type].save(it, M.st[i], e));
+  e.status = status;
+  entries()[M.key] = e;
+  const ok = await save();
+  if (!ok) { if (Object.keys(prev).length) entries()[M.key] = prev; else delete entries()[M.key]; }
+  return ok;
+}
+function closeEntry() { $('o-entry').classList.remove('show'); M = null; }
+
+/* ---------------- teacher password ---------------- */
+let pwCb = null;
+function askPw(title, cb) { pwCb = cb; $('pw-title').textContent = title; $('pw-input').value = ''; $('pw-error').textContent = ''; $('o-pw').classList.add('show'); setTimeout(() => $('pw-input').focus(), 80); }
+$('pw-ok').onclick = () => { if ($('pw-input').value.trim() !== TEACHER_PW) { $('pw-error').textContent = '密碼錯誤，請再試一次'; $('pw-input').value = ''; return; } $('o-pw').classList.remove('show'); const cb = pwCb; pwCb = null; if (cb) cb(); };
+$('pw-cancel').onclick = () => $('o-pw').classList.remove('show');
+$('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('pw-ok').click(); });
+
+/* ---------------- score modal ---------------- */
+function openScore(o) {
+  $('sc-title').textContent = o.title; $('sc-sub').textContent = o.sub || '';
+  $('sc-target-wrap').style.display = o.target !== undefined ? '' : 'none';
+  if (o.target !== undefined) $('sc-target').value = o.target;
+  $('sc-val').value = has(o.value) ? o.value : '';
+  const upd = () => { const t = $('sc-target').value; const txt = o.preview ? o.preview($('sc-val').value, t === '' ? undefined : parseFloat(t)) : ''; $('sc-prev').style.display = txt ? '' : 'none'; $('sc-prev').textContent = txt; };
+  $('sc-val').oninput = upd; $('sc-target').oninput = upd; upd();
+  $('sc-btns').innerHTML = (has(o.value) ? '<button class="btn btn-x" data-a="x">清除</button>' : '') + '<button class="btn btn-c" data-a="c">取消</button><button class="btn btn-s" data-a="s">儲存</button>';
+  $('sc-btns').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    if (b.dataset.a === 'c') return $('o-score').classList.remove('show');
+    if (b.dataset.a === 'x') { o.onClear(); } else { const v = $('sc-val').value, t = $('sc-target').value; o.onSave(v === '' ? null : parseFloat(v), t === '' ? null : parseFloat(t)); }
+    if (await save()) { $('o-score').classList.remove('show'); refresh(); buildHistory(); buildRules(); }
+  });
+  $('o-score').classList.add('show');
+}
+
+/* ---------------- 段考成績 ---------------- */
+function buildExam() {
+  $('exam-cards').innerHTML = CFG.currentExam.map((c, i) => {
+    const sc = data.exam[c.key], p = ePts(sc, c), h = has(sc);
+    return `<div class="exam-card" data-i="${i}"><div class="ec-top"><span class="ec-name">${c.lbl} 段考</span>${p > 0 ? `<span class="ec-pts">+${p} 點</span>` : ''}</div>
+      <div class="ec-info"><span>目標 ${examTarget(c)} 分・達標 ${c.base} 點・超標每${c.step}分+${c.bonus}點</span>${h ? `<span class="ec-score">${sc} 分</span>` : '<span>未輸入</span>'}</div>
+      <div class="ec-prog"><div class="ec-pf" style="width:${h ? Math.min(100, parseFloat(sc)) : 0}%"></div></div></div>`;
+  }).join('');
+  $('exam-cards').querySelectorAll('.exam-card').forEach(el => el.onclick = () => {
+    const c = CFG.currentExam[el.dataset.i];
+    openScore({ title:`${c.lbl}段考成績`, sub:`達標 ${c.base} 點・超標每${c.step}分+${c.bonus}點`, value:data.exam[c.key], target:examTarget(c),
+      preview:(v, t) => { if (v === '') return '輸入分數後顯示點數'; const tt = t ?? examTarget(c), s = parseFloat(v); return s < tt ? `未達標（差 ${round1(tt - s)} 分）` : `達標！可得 ${ePts(v, c, tt)} 點 ⭐`; },
+      onSave:(v, t) => { if (t !== null && !isNaN(t)) data.examTargets[c.key] = t; if (v !== null) data.exam[c.key] = v; },
+      onClear:() => { delete data.exam[c.key]; } });
+  });
+}
+
+/* ---------------- 歷史成績 ---------------- */
+function histMeta() {
+  const H = CFG.history, el = H.level === 'el';
+  return { sems: el ? SEM_EL : SEM_JH, times: el ? TIMES_EL : TIMES_JH, subjects: H.subjects };
+}
+function histVal(sub, sem, t) {
+  if (sub.avgOf) { const vs = sub.avgOf.map(k => data.exam[histKey(k, sem, t)]); if (vs.some(v => !has(v))) return null; return round1(vs.reduce((a, v) => a + parseFloat(v), 0) / vs.length); }
+  const v = data.exam[histKey(sub.key, sem, t)]; return has(v) ? parseFloat(v) : null;
+}
+function histTotal(sem, t) {
+  const H = CFG.history, M2 = histMeta(); const keys = H.totalOf || M2.subjects.map(s => s.key);
+  const vals = keys.map(k => histVal(M2.subjects.find(s => s.key === k), sem, t));
+  if (H.requireAllForTotal ? vals.some(v => v === null) : vals.every(v => v === null)) return null;
+  return round1(vals.reduce((a, v) => a + (v || 0), 0));
+}
+function buildHistory() {
+  const H = CFG.history, { sems, times, subjects } = histMeta();
+  const order = []; sems.forEach(s => times.forEach(t => order.push([s.key, t.key])));
+  let h = `<thead><tr><th>學期</th><th>次</th>${subjects.map(s => `<th class="${s.key === H.star ? 'star' : ''}">${s.lbl}${s.key === H.star ? ' ⭐' : ''}${s.avgOf ? '*' : ''}</th>`).join('')}<th>總分</th></tr></thead><tbody>`;
+  sems.forEach(sem => times.forEach((t, ti) => {
+    h += `<tr class="${ti === 0 ? 'sep' : ''}">`;
+    if (ti === 0) h += `<td class="sem" rowspan="${times.length}">${sem.lbl}</td>`;
+    h += `<td class="tm">${t.lbl}</td>`;
+    const idx = order.findIndex(o => o[0] === sem.key && o[1] === t.key);
+    subjects.forEach(sub => {
+      const v = histVal(sub, sem.key, t.key);
+      let prev = null; for (let i = idx - 1; i >= 0; i--) { const pv = histVal(sub, order[i][0], order[i][1]); if (pv !== null) { prev = pv; break; } }
+      let arrow = ''; if (v !== null && prev !== null) { const d = round1(v - prev); arrow = d > 0 ? ` <span class="up">▲${d}</span>` : d < 0 ? ` <span class="down">▼${Math.abs(d)}</span>` : ''; }
+      const bp = v !== null && !sub.avgOf ? histBonus(sub.key, v) : 0;
+      const cls = [sub.avgOf ? 'auto' : 'in']; if (sub.key === H.star) cls.push('starcol');
+      h += `<td class="${cls.join(' ')}" ${sub.avgOf ? '' : `data-s="${sub.key}" data-m="${sem.key}" data-t="${t.key}"`}>${v !== null ? `<b>${v}</b>${arrow}${bp ? `<span class="hp">+${bp}點</span>` : ''}` : '<span style="color:#ccc">—</span>'}</td>`;
+    });
+    const tot = histTotal(sem.key, t.key);
+    h += `<td class="tot">${tot !== null ? tot : '—'}</td></tr>`;
+  }));
+  $('hist-table').innerHTML = h + '</tbody>';
+  $('hist-table').querySelectorAll('td[data-s]').forEach(td => td.onclick = () => {
+    const sub = subjects.find(s => s.key === td.dataset.s), sem = sems.find(s => s.key === td.dataset.m), t = times.find(x => x.key === td.dataset.t);
+    const k = histKey(sub.key, sem.key, t.key);
+    openScore({ title:`${sub.lbl} — ${sem.lbl}${t.lbl}`, value:data.exam[k],
+      sub: H.bonus ? `${H.bonus[sub.key] ?? H.bonus._} 分以上開始加點，每多1分+1點` : '',
+      preview: H.bonus ? (v => v === '' ? '' : (histBonus(sub.key, v) ? `可得 +${histBonus(sub.key, v)} 點 ⭐` : '未達加點門檻，0 點')) : null,
+      onSave:v => { if (v !== null) data.exam[k] = v; }, onClear:() => { delete data.exam[k]; } });
+  });
+  drawChart('main');
+}
+
+/* ---------------- chart ---------------- */
+const CH = { main:{ f:'total', sem:'all', chart:null }, modal:{ f:'total', sem:'all', chart:null } };
+let chartLoadFailed = false;
+function drawChart(which) {
+  const S = CH[which], { sems, times, subjects } = histMeta();
+  const typeBox = $(which === 'main' ? 'ch-type' : 'cm-type'), semBox = $(which === 'main' ? 'ch-sem' : 'cm-sem'), canvas = $(which === 'main' ? 'ch-canvas' : 'cm-canvas');
+  const btn = (on, l, cb) => { const b = document.createElement('button'); b.className = 'fb' + (on ? ' on' : ''); b.textContent = l; b.onclick = cb; return b; };
+  typeBox.innerHTML = ''; semBox.innerHTML = '';
+  typeBox.append(btn(S.f === 'total', '📊 總分', () => { S.f = 'total'; drawChart(which); }));
+  subjects.forEach(s => typeBox.append(btn(S.f === s.key, s.lbl, () => { S.f = s.key; drawChart(which); })));
+  typeBox.append(btn(S.f === 'all', '🔀 綜合', () => { S.f = 'all'; drawChart(which); }));
+  semBox.append(btn(S.sem === 'all', '全部', () => { S.sem = 'all'; drawChart(which); }));
+  sems.forEach(s => semBox.append(btn(S.sem === s.key, s.lbl, () => { S.sem = s.key; drawChart(which); })));
+  if (S.chart) { S.chart.destroy(); S.chart = null; }
+  if (typeof Chart === 'undefined') {
+    if (which === 'main') { canvas.style.display = 'none'; $('ch-status').style.display = '';
+      $('ch-status').innerHTML = chartLoadFailed ? '⚠️ 圖表元件載入失敗<br><button class="fb" style="margin-top:8px" onclick="loadChartLib(true)">重新載入圖表</button>' : '圖表載入中…'; }
+    return;
+  }
+  canvas.style.display = ''; if (which === 'main') $('ch-status').style.display = 'none';
+  const fs = S.sem === 'all' ? sems : sems.filter(s => s.key === S.sem);
+  const labels = []; fs.forEach(s => times.forEach(t => labels.push(`${s.lbl} ${t.lbl}`)));
+  const ds = (lbl, col, d, bold) => ({ label:lbl, data:d, borderColor:col, backgroundColor:col + '22', pointBackgroundColor:col, pointRadius:bold ? 5 : 4, tension:0, spanGaps:true, borderWidth:bold ? 2.5 : 2 });
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3d7cc0';
+  let datasets;
+  if (S.f === 'total') datasets = [ds('總分', accent, fs.flatMap(s => times.map(t => histTotal(s.key, t.key))), true)];
+  else { const list = S.f === 'all' ? subjects : subjects.filter(s => s.key === S.f);
+    datasets = list.map(sub => ds(sub.lbl, SUBJ_COL[sub.key] || '#888', fs.flatMap(s => times.map(t => histVal(sub, s.key, t.key))), S.f !== 'all')); }
+  const totMax = (CFG.history.totalOf || subjects.map(s => s.key)).length * 100;
+  S.chart = new Chart(canvas, { type:'line', data:{ labels, datasets }, options:{ responsive:true,
+    plugins:{ legend:{ position:'bottom', labels:{ font:{ size:11 }, boxWidth:12 } }, tooltip:{ mode:'index', intersect:false } },
+    scales:{ y:{ min:0, max:S.f === 'total' ? totMax : 100, ticks:{ stepSize:S.f === 'total' ? 100 : 20, font:{ size:10 } } }, x:{ ticks:{ font:{ size:9 }, maxRotation:45 }, grid:{ display:false } } },
+    interaction:{ mode:'nearest', axis:'x', intersect:false } } });
+}
+function openChartModal() { CH.modal.f = CH.main.f; CH.modal.sem = CH.main.sem; $('o-chart').classList.add('show'); setTimeout(() => drawChart('modal'), 50); }
+$('chart-close').onclick = () => { $('o-chart').classList.remove('show'); if (CH.modal.chart) { CH.modal.chart.destroy(); CH.modal.chart = null; } };
+function loadChartLib(retry) {
+  if (typeof Chart !== 'undefined') return; chartLoadFailed = false; if (retry && CFG) drawChart('main');
+  const srcs = ['https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'];
+  (function next(i) {
+    if (typeof Chart !== 'undefined') return;
+    if (i >= srcs.length) { chartLoadFailed = true; if (CFG) drawChart('main'); return; }
+    const sc = document.createElement('script'); sc.src = srcs[i]; let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; next(i + 1); } }, 8000);
+    sc.onload = () => { done = true; clearTimeout(timer); if (CFG) drawChart('main'); };
+    sc.onerror = () => { if (done) return; done = true; clearTimeout(timer); next(i + 1); };
+    document.head.appendChild(sc);
+  })(0);
+}
+
+/* ---------------- 規則 ---------------- */
+function buildRules() {
+  let h = CFG.rules.map(r => `<div class="rule-block ${r.cls || ''}"><span class="rule-title">${r.title}</span>${r.html}</div>`).join('');
+  if (CFG.currentExam) h += `<div class="rule-block blue"><span class="rule-title">📝 段考達標獎勵</span>段考達到目標分數得基本點數，超標另有加分：<br>${
+    CFG.currentExam.map(c => `<strong>${c.lbl}</strong> ${examTarget(c)} 分 → 達標 <strong>${c.base} 點</strong>，超標每 ${c.step} 分 +${c.bonus} 點`).join('<br>')}<br><span style="font-size:0.72rem">※ 目標分數可在「段考成績」點科目卡片修改</span></div>`;
+  const R = CFG.reward;
+  if (R.mode === 'cash') h += `<div class="rule-block red"><span class="rule-title">💰 兌換方式</span>段考結束後統計總點數，<strong>每點 ${R.rate} 元</strong>。<br>可選擇換現金，或挑選商品由老師代為下單。</div>`;
+  if (R.mode === 'points') h += '<div class="rule-block red"><span class="rule-title">⭐ 集點方式</span>上面各項得到的點數都會<strong>累積起來</strong>。<br>段考結束後統計本期總點數。</div>';
+  if (R.mode === 'gift') h += '<div class="rule-block red"><span class="rule-title">🎁 兌換方式</span>點數<strong>不會結算歸零</strong>，累積多少就能換多少。<br>到「禮物兌換」頁挑禮物，兌換時會直接扣掉該禮物的點數，剩下的點數繼續留著集。</div>';
+  $('s-rules').innerHTML = h;
+}
+
+/* ---------------- 倒數 ---------------- */
+let cdEdit = null;
+function daysUntil(s) { return Math.ceil((parseDk(s) - today) / 86400000); }
+function renderCountdown() {
+  const w = $('cd-wrap');
+  w.innerHTML = data.countdowns.slice().sort((a, b) => a.date.localeCompare(b.date)).map(c => { const d = daysUntil(c.date);
+    return `<div class="cd-card"><div class="cd-left"><div class="cd-name">🎯 ${esc(c.name)}</div><div class="cd-date">${esc(c.date.replace(/-/g, '/'))}</div></div><div><div class="cd-num">${Math.max(0, d)}</div><div class="cd-lbl">${d >= 0 ? '天後' : '已過'}</div></div><button class="cd-edit-btn" data-id="${esc(c.id)}">✏️</button></div>`; }).join('')
+    + '<button class="cd-add-btn" id="cd-add">＋ 新增倒數</button>';
+  w.querySelectorAll('.cd-edit-btn').forEach(b => b.onclick = () => openCd(b.dataset.id));
+  $('cd-add').onclick = () => openCd(null);
+}
+function openCd(id) {
+  cdEdit = id; const r = id ? data.countdowns.find(c => c.id === id) : null;
+  $('cd-title').textContent = id ? '✏️ 編輯倒數' : '➕ 新增倒數'; $('cd-del').style.display = id ? '' : 'none';
+  $('cd-name').value = r?.name || ''; $('cd-date').value = r?.date || ''; $('o-cd').classList.add('show');
+}
+$('cd-cancel').onclick = () => $('o-cd').classList.remove('show');
+$('cd-save').onclick = async () => {
+  const name = $('cd-name').value.trim(), date = $('cd-date').value; if (!name || !date) return alert('請填寫名稱和日期');
+  if (cdEdit) { const i = data.countdowns.findIndex(c => c.id === cdEdit); if (i >= 0) data.countdowns[i] = { id:cdEdit, name, date }; }
+  else data.countdowns.push({ id: Date.now().toString(), name, date });
+  if (await save()) { $('o-cd').classList.remove('show'); renderCountdown(); }
+};
+$('cd-del').onclick = async () => { if (!confirm('確定要刪除這個倒數嗎？')) return; data.countdowns = data.countdowns.filter(c => c.id !== cdEdit); if (await save()) { $('o-cd').classList.remove('show'); renderCountdown(); } };
+
+/* ---------------- 禮物兌換 ---------------- */
+let giftUnlocked = false, pendingPhotoId = null;
+function giftSectionHtml() {
+  return `<div class="section" id="s-gift">
+    <div class="gift-lock" id="gift-lock"><div><div style="font-size:2rem">🚧</div><div style="font-size:1rem;margin:6px 0">頁面仍在設計中</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin-bottom:12px">禮物兌換功能還在調整，請輸入密碼查看</div><button class="btn btn-s" style="flex:none;padding:9px 18px" id="gift-unlock">🔒 輸入密碼</button>
+      <div style="margin-top:18px;padding-top:14px;border-top:1px dashed var(--border);width:220px;max-width:80vw">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px">🎁 想跟老師許願想要什麼禮物嗎？寫下來給老師看看～</div>
+        <textarea class="tin" id="wish-in" rows="2" maxlength="60" placeholder="我想要..."></textarea>
+        <button class="btn btn-s" style="flex:none;padding:6px 14px;margin-top:6px" id="wish-send">送出</button><div id="wish-ok" style="font-size:0.7rem;color:var(--accent);margin-top:5px"></div></div></div></div>
+    <div class="note-box">點數<strong>沒有到期日</strong>，可以隨時兌換禮物；換掉之後剩下的點數會繼續累積，不會歸零。</div>
+    <div class="sub-title">🌟 許願池（${esc(CFG.name)}許的願望，評估點數後加入禮物清單）</div><div id="wish-list"></div>
+    <div class="gift-grid" id="gift-grid"></div>
+    <div class="gift-add"><input id="g-name" placeholder="新禮物名稱" style="flex:1 1 120px"><input id="g-cost" type="number" min="1" placeholder="點數" style="width:70px">
+      <button class="btn btn-c" style="flex:none" id="g-pick">📷 照片</button><input type="file" id="g-img" accept="image/*" style="display:none"><span id="g-img-name" style="font-size:0.66rem;color:var(--muted);align-self:center"></span>
+      <button class="btn btn-s" style="flex:none" id="g-add">＋ 新增</button></div>
+    <input type="file" id="g-photo" accept="image/*" style="display:none">
+    <div class="sub-title">🧾 兌換紀錄</div><div id="redeem-log"></div></div>`;
+}
+function buildGift() {
+  if (!$('gift-grid')) return;
+  $('gift-lock').classList.toggle('unlocked', !CFG.giftLocked || giftUnlocked);
+  $('gift-unlock').onclick = () => askPw('🔒 禮物頁面', () => { giftUnlocked = true; buildGift(); });
+  $('wish-send').onclick = async () => { const v = $('wish-in').value.trim(); if (!v) return; data.wishes.push({ id:'w' + Date.now(), text:v, date:dk(today) });
+    if (await save()) { $('wish-in').value = ''; $('wish-ok').textContent = '💌 已經送給老師了！'; setTimeout(() => $('wish-ok').textContent = '', 2500); buildGift(); } };
+  const bal = balance();
+  $('wish-list').innerHTML = data.wishes.length ? data.wishes.slice().reverse().map(w => `<div class="list-item wish"><div>💭 ${esc(w.text)}<small>${esc(w.date)}</small></div>
+    <div style="display:flex;gap:6px;align-items:center"><input type="number" min="1" class="num" style="width:60px;font-size:0.85rem;padding:5px" placeholder="點數" id="wp-${esc(w.id)}"><button class="btn btn-s" style="flex:none;padding:6px 10px" data-wadd="${esc(w.id)}">加入禮物</button><button class="btn btn-c" style="flex:none;padding:6px 8px" data-wdel="${esc(w.id)}">🗑️</button></div></div>`).join('')
+    : `<div class="empty-note">目前沒有新的許願，${esc(CFG.name)}填寫後會顯示在這裡</div>`;
+  const gifts = data.gifts.slice().sort((a, b) => a.cost - b.cost);
+  $('gift-grid').innerHTML = gifts.length ? gifts.map(g => `<div class="gift-card"><div class="gift-admin"><button data-gph="${esc(g.id)}" title="換照片">📷</button><button data-ged="${esc(g.id)}" title="編輯">✏️</button><button data-gdel="${esc(g.id)}" title="刪除">🗑️</button></div>
+    <div class="gift-top">${g.img ? `<img class="gift-thumb" src="${esc(g.img)}" data-gview="${esc(g.id)}" alt="">` : '<div class="gift-thumb">🎁</div>'}<div class="gift-name">${esc(g.name)}</div></div>
+    <div class="gift-cost">${g.cost} 點</div><button class="btn ${bal >= g.cost ? 'btn-s' : 'btn-c'}" style="padding:7px" ${bal >= g.cost ? '' : 'disabled'} data-gred="${esc(g.id)}">${bal >= g.cost ? '兌換 🎁' : '點數不夠'}</button></div>`).join('')
+    : '<div class="empty-note" style="grid-column:1/-1">還沒有禮物，先在下面新增一個吧！</div>';
+  const list = data.redemptions.slice().reverse();
+  $('redeem-log').innerHTML = list.length ? list.map(r => `<div class="list-item"><div>${esc(r.name)}<small>${esc(r.date)}</small></div><div><span style="color:var(--gold);font-family:var(--num);font-weight:700;margin-right:8px">-${r.cost}點</span><button class="btn btn-c" style="flex:none;padding:4px 8px" data-rundo="${esc(r.id)}" title="撤銷">↺</button></div></div>`).join('') : '<div class="empty-note">還沒有兌換紀錄</div>';
+  const S = $('s-gift'), find = id => data.gifts.find(g => g.id === id);
+  const after = async () => { if (await save()) { buildGift(); renderPtsBar(); } };
+  S.querySelectorAll('[data-wadd]').forEach(b => b.onclick = async () => { const w = data.wishes.find(x => x.id === b.dataset.wadd); const c = parseFloat($('wp-' + w.id).value);
+    if (!c || c <= 0) return alert('請先填評估點數'); data.gifts.push({ id:'g' + Date.now(), name:w.text, cost:c }); data.wishes = data.wishes.filter(x => x.id !== w.id); after(); });
+  S.querySelectorAll('[data-wdel]').forEach(b => b.onclick = () => { if (!confirm('確定要刪除這個願望嗎？')) return; data.wishes = data.wishes.filter(x => x.id !== b.dataset.wdel); after(); });
+  S.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => { if (!confirm('確定要刪除這個禮物嗎？')) return; data.gifts = data.gifts.filter(x => x.id !== b.dataset.gdel); after(); });
+  S.querySelectorAll('[data-ged]').forEach(b => b.onclick = () => { const g = find(b.dataset.ged); const n = prompt('禮物名稱', g.name); if (n === null) return; const c = prompt('點數', g.cost); if (c === null) return;
+    const cc = parseFloat(c); if (!n.trim() || !cc || cc <= 0) return alert('名稱或點數不正確'); g.name = n.trim(); g.cost = cc; after(); });
+  S.querySelectorAll('[data-gph]').forEach(b => b.onclick = () => { pendingPhotoId = b.dataset.gph; $('g-photo').click(); });
+  S.querySelectorAll('[data-gview]').forEach(b => b.onclick = () => { $('photo-img').src = find(b.dataset.gview).img; $('o-photo').classList.add('show'); });
+  S.querySelectorAll('[data-gred]').forEach(b => b.onclick = () => { const g = find(b.dataset.gred); if (balance() < g.cost) return alert('點數不夠喔！');
+    if (!confirm(`確定要用 ${g.cost} 點兌換「${g.name}」嗎？`)) return; data.redemptions.push({ id:'r' + Date.now(), name:g.name, cost:g.cost, date:dk(today) }); after(); });
+  S.querySelectorAll('[data-rundo]').forEach(b => b.onclick = () => { if (!confirm('確定要撤銷這筆兌換紀錄嗎？點數會加回來。')) return; data.redemptions = data.redemptions.filter(r => r.id !== b.dataset.rundo); after(); });
+  $('g-pick').onclick = () => $('g-img').click();
+  $('g-img').onchange = e => { $('g-img-name').textContent = e.target.files[0]?.name || ''; };
+  $('g-photo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !pendingPhotoId) return;
+    try { const g = find(pendingPhotoId); if (g) { g.img = await resizeImg(f); after(); } } catch (err) { alert('照片讀取失敗，請換一張試試'); } pendingPhotoId = null; };
+  $('g-add').onclick = async () => { const n = $('g-name').value.trim(), c = parseFloat($('g-cost').value); if (!n || !c || c <= 0) return alert('請輸入禮物名稱與點數');
+    const g = { id:'g' + Date.now(), name:n, cost:c }; const f = $('g-img').files[0]; if (f) { try { g.img = await resizeImg(f); } catch (e) {} }
+    data.gifts.push(g); $('g-name').value = ''; $('g-cost').value = ''; $('g-img').value = ''; $('g-img-name').textContent = ''; after(); };
+}
+function resizeImg(file, max = 240, q = 0.7) {
+  return new Promise((res, rej) => { const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { let w = im.width, h = im.height;
+    if (w > h && w > max) { h = Math.round(h * max / w); w = max; } else if (h > max) { w = Math.round(w * max / h); h = max; }
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); res(c.toDataURL('image/jpeg', q)); };
+    im.onerror = rej; im.src = rd.result; }; rd.onerror = rej; rd.readAsDataURL(file); });
+}
+
+/* ---------------- overlays close on backdrop ---------------- */
+['o-entry','o-score','o-pw','o-cd','o-chart','o-photo'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) { $(id).classList.remove('show'); if (id === 'o-entry') M = null; } }));
+
+/* ---------------- start ---------------- */
+if (!CFG) {
+  document.title = '學習成效表';
+  $('app').innerHTML = '<div class="notfound">🔍 找不到這個頁面<br>請跟老師確認連結是否完整</div>';
+} else {
+  init();
+}
+</script>
+</body>
+</html>
