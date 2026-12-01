@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>辰祐 - 數理學習成效表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Klee+One&family=DM+Mono:wght@400;500&display=swap">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Klee+One&family=DM+Mono:wght@400;500&display=swap');
 
   :root {
     --bg: #fffaf0;
@@ -442,8 +444,10 @@
       <h2>📈 成績趨勢</h2>
       <div class="chart-sem-btns" id="chart-sem-btns"></div>
       <canvas id="history-chart" style="width:100%;max-height:260px;"></canvas>
+      <div id="chart-status" style="display:none;text-align:center;padding:40px 10px;font-size:0.8rem;color:var(--muted);"></div>
     </div>
     <button id="chart-expand-btn" title="放大檢視">＋</button>
+  </div>
   </div>
 <!-- Chart Modal -->
 <div class="chart-modal-overlay" id="chart-modal-overlay">
@@ -467,10 +471,6 @@
     </div>
   </div>
 </div>
-    <table id="history-table" style="width:100%;border-collapse:collapse;font-size:0.78rem;"></table>
-  </div>
-</div>
-
   <div style="overflow-x:auto;">
     <table id="history-table" style="width:100%;border-collapse:collapse;font-size:0.78rem;"></table>
   </div>
@@ -690,15 +690,21 @@ const MN = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10�
 // data.daily[key] = { done: true, range: '4-1', free: {desc, pt} }
 // data.exam = { math: score }
 let data = { daily: {}, exam: {} };
+let _loadedOK = false; // 雲端資料讀取成功才允許儲存，避免用空白資料蓋掉雲端
 
 async function load() {
   try {
-    const r = await fetch(FB);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const r = await fetch(FB, { signal: ctrl.signal, cache: 'no-store' });
+    clearTimeout(timer);
     if (r.ok) {
       const j = await r.json();
       if (j && typeof j === 'object') data = j;
+      _loadedOK = true;
     }
   } catch(e) { console.warn('Firebase load failed:', e); }
+  if (!_loadedOK) showBanner('⚠️ 雲端資料讀取失敗，目前顯示的不是最新資料。為了保護資料，暫時不能儲存，請重新整理頁面。');
   if (!data.daily) data.daily = {};
   if (!data.exam) data.exam = {};
   if (!data.settlements) data.settlements = [];
@@ -709,7 +715,30 @@ async function load() {
 }
 
 async function save() {
-  try { await fetch(FB, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) }); } catch(e) {}
+  if (!_loadedOK) {
+    alert('雲端資料還沒成功讀取，這次的修改沒有儲存。請重新整理頁面後再試一次。');
+    return false;
+  }
+  try {
+    const r = await fetch(FB, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return true;
+  } catch(e) {
+    console.error('Firebase save failed:', e);
+    alert('⚠️ 儲存失敗（可能是網路問題），請稍後再試或重新整理頁面。');
+    return false;
+  }
+}
+
+function showBanner(msg) {
+  let b = document.getElementById('net-banner');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'net-banner';
+    b.style.cssText = 'position:sticky;top:0;z-index:999;background:#fdecea;color:#b83030;border:1.5px solid #f3c2bd;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:0.8rem;font-weight:700;text-align:center;';
+    document.body.prepend(b);
+  }
+  b.textContent = msg;
 }
 
 // Calculate quiz points from confirmed twice-weekly quizzes
@@ -759,11 +788,14 @@ function quizCounts() {
 }
 
 function sw(t) {
-  if (t === 'history') buildHistory();
+  // 先切換分頁，再畫內容：就算畫圖出錯，分頁也一定點得進去
   ['daily','exam','history','rules'].forEach((id,i) => {
     document.querySelectorAll('.tab')[i].classList.toggle('active', id===t);
     document.getElementById('s-'+id).classList.toggle('active', id===t);
   });
+  if (t === 'history') {
+    try { buildHistory(); } catch (e) { console.error('buildHistory failed:', e); }
+  }
 }
 
 let calView = null; // { year, month } (month is 0-indexed)
@@ -968,7 +1000,7 @@ function buildHistory() {
     });
   });
   tbl.appendChild(tbody);
-  if (typeof buildHistoryChart === 'function') buildHistoryChart();
+  try { buildHistoryChart(); } catch (e) { console.error('buildHistoryChart failed:', e); }
 }
 
 
@@ -1458,7 +1490,7 @@ function buildCMChart() {
 
   if (_cmChart) { _cmChart.destroy(); _cmChart = null; }
   const ctx = document.getElementById('cm-history-chart');
-  if (!ctx) return;
+  if (!ctx || typeof Chart === 'undefined') return;
   const isTotal = _cmFilter === 'total';
   _cmChart = new Chart(ctx, {
     type: 'line',
@@ -1494,9 +1526,7 @@ document.getElementById('chart-modal-overlay').addEventListener('click', e => {
 document.querySelectorAll('#cm-type-btns > .cfb').forEach(b => {
   b.onclick = () => { _cmFilter = b.dataset.cmfilter; buildCMChart(); };
 });
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script>
+
 let _histChart = null;
 let _chartActiveSem = 'all';
 let _chartActiveFilter = 'total';
@@ -1584,6 +1614,17 @@ function buildHistoryChart() {
   if (_histChart) { _histChart.destroy(); _histChart = null; }
   const ctx = document.getElementById('history-chart');
   if (!ctx) return;
+  const status = document.getElementById('chart-status');
+  if (typeof Chart === 'undefined') {
+    ctx.style.display = 'none';
+    status.style.display = 'block';
+    status.innerHTML = _chartLoadFailed
+      ? '⚠️ 圖表元件載入失敗（可能是網路問題）<br><button class="csb" style="margin-top:8px" onclick="loadChartLib(true)">重新載入圖表</button>'
+      : '圖表載入中…';
+    return;
+  }
+  ctx.style.display = '';
+  status.style.display = 'none';
   const isTotal = _chartActiveFilter === 'total';
   _histChart = new Chart(ctx, {
     type: 'line',
@@ -1599,6 +1640,30 @@ function buildHistoryChart() {
     }
   });
 }
+
+// ── 圖表元件：非同步載入，主要 CDN 失敗或太慢就換備用 ──
+let _chartLoadFailed = false;
+function loadChartLib(retry) {
+  if (typeof Chart !== 'undefined') return;
+  _chartLoadFailed = false;
+  if (retry) buildHistoryChart();
+  const srcs = [
+    'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js',
+  ];
+  (function next(i) {
+    if (typeof Chart !== 'undefined') return;
+    if (i >= srcs.length) { _chartLoadFailed = true; buildHistoryChart(); return; }
+    const sc = document.createElement('script');
+    sc.src = srcs[i];
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; next(i + 1); } }, 8000);
+    sc.onload = () => { done = true; clearTimeout(timer); buildHistoryChart(); };
+    sc.onerror = () => { if (done) return; done = true; clearTimeout(timer); next(i + 1); };
+    document.head.appendChild(sc);
+  })(0);
+}
+loadChartLib();
 </script>
 </body>
 </html>
