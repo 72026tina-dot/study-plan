@@ -70,6 +70,45 @@ const HOLIDAYS = {
   "2026-10-25": "台灣光復節",
   "2026-12-25": "行憲紀念日",
 };
+// 國定假日自動更新：讀行政院人事行政總處「政府行政機關辦公日曆表」（GitHub 每月自動同步的 JSON 版）。
+// 上面的 HOLIDAYS 只是離線時的備用；抓到的資料會補進 HOLIDAYS，並存在這台裝置，7 天更新一次。
+const HOLIDAY_SOURCES = [
+  (y) => `https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/${y}.json`,
+  (y) => `https://cdn.jsdelivr.net/gh/imsyuan/taiwan-holidays/data/${y}.json`,
+];
+const HOLIDAY_SHORT = { "開國紀念日": "元旦", "農曆除夕": "除夕", "孔子誕辰紀念日/教師節": "教師節", "臺灣光復暨金門古寧頭大捷紀念日": "光復節" };
+function applyHolidayList(list) {
+  list.forEach((x) => {
+    if (!x || !x.isHoliday || !x.description || !/^\d{8}$/.test(x.date)) return;
+    const d = `${x.date.slice(0, 4)}-${x.date.slice(4, 6)}-${x.date.slice(6, 8)}`;
+    HOLIDAYS[d] = HOLIDAY_SHORT[x.description] || x.description;
+  });
+}
+async function loadHolidays() {
+  const y = new Date().getFullYear();
+  let changed = false;
+  for (const year of [y - 1, y, y + 1]) {
+    const key = `kejizhu_holidays_${year}`;
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+    if (cached && Array.isArray(cached.list)) { applyHolidayList(cached.list); changed = true; }
+    if (cached && Date.now() - cached.at < 7 * 864e5) continue;
+    for (const src of HOLIDAY_SOURCES) {
+      try {
+        const r = await fetch(src(year));
+        if (!r.ok) continue;
+        const data = await r.json();
+        if (!Array.isArray(data) || !data.length) continue;
+        const list = data.filter((x) => x.isHoliday && x.description).map((x) => ({ date: x.date, isHoliday: true, description: x.description }));
+        applyHolidayList(list);
+        try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), list })); } catch (e) {}
+        changed = true;
+        break;
+      } catch (e) { /* 這個來源失敗就換下一個；都失敗就用上面的備用表 */ }
+    }
+  }
+  return changed;
+}
 const COURSE_TYPES = ["正常上課", "試聽課", "補課", "請假（不計費）", "其他"];
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"]; // Monday-first order for column headers
 function weekdayLabel(jsDay) { return WEEKDAYS[(jsDay + 6) % 7]; } // jsDay: 0=Sun..6=Sat
@@ -511,6 +550,8 @@ function downloadBackup(state) {
 
 function App() {
   const [ready, setReady] = useState(false);
+  const [, setHolidayVer] = useState(0); // 國定假日抓到後重畫畫面
+  useEffect(() => { loadHolidays().then((ok) => ok && setHolidayVer((v) => v + 1)); }, []);
   const [students, setStudents] = useState(SEED_STUDENTS);
   const [lessons, setLessons] = useState(SEED_LESSONS);
   const [fees, setFees] = useState([]);
@@ -1313,7 +1354,7 @@ function DayView({ date, setDate, lessonsOn, studentById, onAddCourse, onOpenLes
   const dayLessons = lessonsOn(date);
   const pendingCount = dayLessons.filter((l) => l.status === "scheduled").length;
   const d = new Date(date + "T00:00:00");
-  const label = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${weekdayLabel(d.getDay())}`;
+  const label = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${weekdayLabel(d.getDay())}` + (HOLIDAYS[date] ? ` · 🎌 ${HOLIDAYS[date]}` : "");
   return (
     <div style={S.card}>
       <div style={S.rowBetween}>
@@ -1351,7 +1392,7 @@ function DayView({ date, setDate, lessonsOn, studentById, onAddCourse, onOpenLes
 
 function DayPeekSheet({ date, lessons, studentById, onClose, onPickLesson, onAddCourse }) {
   const d = new Date(date + "T00:00:00");
-  const label = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${weekdayLabel(d.getDay())}`;
+  const label = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${weekdayLabel(d.getDay())}` + (HOLIDAYS[date] ? ` · 🎌 ${HOLIDAYS[date]}` : "");
   return (
     <div style={S.overlay} onClick={onClose}>
       <div style={S.sheet} onClick={(e) => e.stopPropagation()}>
